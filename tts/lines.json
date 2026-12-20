@@ -1,0 +1,710 @@
+[
+ {
+  "key": "cunto",
+  "text": "cunto"
+ },
+ {
+  "key": "caano",
+  "text": "caano"
+ },
+ {
+  "key": "xalay",
+  "text": "xalay"
+ },
+ {
+  "key": "dhakhtar",
+  "text": "dhakhtar"
+ },
+ {
+  "key": "qalin",
+  "text": "qalin"
+ },
+ {
+  "key": "su'aal",
+  "text": "su'aal"
+ },
+ {
+  "key": "dhaqaale",
+  "text": "dhaqaale"
+ },
+ {
+  "key": "khudaar",
+  "text": "khudaar"
+ },
+ {
+  "key": "xoolo",
+  "text": "xoolo"
+ },
+ {
+  "key": "shaah",
+  "text": "shaah"
+ },
+ {
+  "key": "biyo",
+  "text": "biyo"
+ },
+ {
+  "key": "guri",
+  "text": "guri"
+ },
+ {
+  "key": "dal",
+  "text": "dal"
+ },
+ {
+  "key": "daal",
+  "text": "daal"
+ },
+ {
+  "key": "qof",
+  "text": "qof"
+ },
+ {
+  "key": "lacag",
+  "text": "lacag"
+ },
+ {
+  "key": "assalaamucalaykum",
+  "text": "Assalaamu calaykum"
+ },
+ {
+  "key": "wacalaykumassalaam",
+  "text": "Wacalaykum assalaam"
+ },
+ {
+  "key": "iskawarran",
+  "text": "Iska warran?"
+ },
+ {
+  "key": "waanabad",
+  "text": "Waa nabad."
+ },
+ {
+  "key": "sideetahay",
+  "text": "Sidee tahay?"
+ },
+ {
+  "key": "sideetihiin",
+  "text": "Sidee tihiin?"
+ },
+ {
+  "key": "waanfiicnahaymahadsanid",
+  "text": "Waan fiicnahay, mahadsanid."
+ },
+ {
+  "key": "adigumafiicantahay",
+  "text": "Adigu ma fiicantahay?"
+ },
+ {
+  "key": "magacaa",
+  "text": "Magacaa?"
+ },
+ {
+  "key": "magacayguwaayaxye",
+  "text": "Magacaygu waa Yaxye."
+ },
+ {
+  "key": "kusoodhowow",
+  "text": "Ku soo dhowow."
+ },
+ {
+  "key": "subaxwanaagsan",
+  "text": "Subax wanaagsan."
+ },
+ {
+  "key": "habeenwanaagsan",
+  "text": "Habeen wanaagsan."
+ },
+ {
+  "key": "nabadgelyo",
+  "text": "Nabad gelyo."
+ },
+ {
+  "key": "mahadsanid",
+  "text": "Mahadsanid."
+ },
+ {
+  "key": "adaamudan",
+  "text": "Adaa mudan."
+ },
+ {
+  "key": "aabbe",
+  "text": "aabbe"
+ },
+ {
+  "key": "hooyo",
+  "text": "hooyo"
+ },
+ {
+  "key": "walaal",
+  "text": "walaal"
+ },
+ {
+  "key": "walaalkay",
+  "text": "walaalkay"
+ },
+ {
+  "key": "walaashay",
+  "text": "walaashay"
+ },
+ {
+  "key": "awoowe",
+  "text": "awoowe"
+ },
+ {
+  "key": "ayeeyo",
+  "text": "ayeeyo"
+ },
+ {
+  "key": "adeer",
+  "text": "adeer"
+ },
+ {
+  "key": "abti",
+  "text": "abti"
+ },
+ {
+  "key": "eeddo",
+  "text": "eeddo"
+ },
+ {
+  "key": "habaryar",
+  "text": "habaryar"
+ },
+ {
+  "key": "inaadeer",
+  "text": "ina-adeer"
+ },
+ {
+  "key": "qoys",
+  "text": "qoys"
+ },
+ {
+  "key": "carruur",
+  "text": "carruur"
+ },
+ {
+  "key": "aabbahaywuxuukunoolyahaylondon",
+  "text": "Aabbahay wuxuu ku nool yahay London."
+ },
+ {
+  "key": "immisawalaalbaadleedahay",
+  "text": "Immisa walaal baad leedahay?"
+ },
+ {
+  "key": "waxaanleeyahaysaddexwalaal",
+  "text": "Waxaan leeyahay saddex walaal."
+ },
+ {
+  "key": "waancunayaa",
+  "text": "Waan cunayaa."
+ },
+ {
+  "key": "wuuyimid",
+  "text": "Wuu yimid."
+ },
+ {
+  "key": "waytagtay",
+  "text": "Way tagtay."
+ },
+ {
+  "key": "yaxyeayaayimid",
+  "text": "Yaxye ayaa yimid."
+ },
+ {
+  "key": "shaahbaanrabaa",
+  "text": "Shaah baan rabaa."
+ },
+ {
+  "key": "waxaanrabaashaah",
+  "text": "Waxaan rabaa shaah."
+ },
+ {
+  "key": "waxaytahaymacallimad",
+  "text": "Waxay tahay macallimad."
+ },
+ {
+  "key": "waynutagaynaa",
+  "text": "Waynu tagaynaa."
+ },
+ {
+  "key": "waannutagaynaa",
+  "text": "Waannu tagaynaa."
+ },
+ {
+  "key": "waanrabaa",
+  "text": "Waan rabaa."
+ },
+ {
+  "key": "waadrabtaa",
+  "text": "Waad rabtaa."
+ },
+ {
+  "key": "wayrabaan",
+  "text": "Way rabaan."
+ },
+ {
+  "key": "shalaysuuqaayaantagay",
+  "text": "Shalay suuqa ayaan tagay."
+ },
+ {
+  "key": "berrijaamacaddaayaantagayaa",
+  "text": "Berri jaamacadda ayaan tagayaa."
+ },
+ {
+  "key": "matago",
+  "text": "Ma tago."
+ },
+ {
+  "key": "matagin",
+  "text": "Ma tagin."
+ },
+ {
+  "key": "kaalay",
+  "text": "Kaalay!"
+ },
+ {
+  "key": "fadhiiso",
+  "text": "Fadhiiso."
+ },
+ {
+  "key": "iisheeg",
+  "text": "Ii sheeg."
+ },
+ {
+  "key": "waantagaa",
+  "text": "waan tagaa"
+ },
+ {
+  "key": "waantagayaa",
+  "text": "waan tagayaa"
+ },
+ {
+  "key": "waantagay",
+  "text": "waan tagay"
+ },
+ {
+  "key": "waadtagtaa",
+  "text": "waad tagtaa"
+ },
+ {
+  "key": "waadtagaysaa",
+  "text": "waad tagaysaa"
+ },
+ {
+  "key": "waadtagtay",
+  "text": "waad tagtay"
+ },
+ {
+  "key": "wuutagaa",
+  "text": "wuu tagaa"
+ },
+ {
+  "key": "wuutagayaa",
+  "text": "wuu tagayaa"
+ },
+ {
+  "key": "wuutagay",
+  "text": "wuu tagay"
+ },
+ {
+  "key": "waytagtaa",
+  "text": "way tagtaa"
+ },
+ {
+  "key": "waytagaysaa",
+  "text": "way tagaysaa"
+ },
+ {
+  "key": "waytagtay",
+  "text": "way tagtay"
+ },
+ {
+  "key": "waannutagnaa",
+  "text": "waannu tagnaa"
+ },
+ {
+  "key": "waannutagaynaa",
+  "text": "waannu tagaynaa"
+ },
+ {
+  "key": "waannutagnay",
+  "text": "waannu tagnay"
+ },
+ {
+  "key": "waadtagtaan",
+  "text": "waad tagtaan"
+ },
+ {
+  "key": "waadtagaysaan",
+  "text": "waad tagaysaan"
+ },
+ {
+  "key": "waadtagteen",
+  "text": "waad tagteen"
+ },
+ {
+  "key": "waytagaan",
+  "text": "way tagaan"
+ },
+ {
+  "key": "waytagayaan",
+  "text": "way tagayaan"
+ },
+ {
+  "key": "waytageen",
+  "text": "way tageen"
+ },
+ {
+  "key": "wiilka",
+  "text": "wiilka"
+ },
+ {
+  "key": "gabadha",
+  "text": "gabadha"
+ },
+ {
+  "key": "buugga",
+  "text": "buugga"
+ },
+ {
+  "key": "guriga",
+  "text": "guriga"
+ },
+ {
+  "key": "magaalada",
+  "text": "magaalada"
+ },
+ {
+  "key": "suuqa",
+  "text": "suuqa"
+ },
+ {
+  "key": "jaamacadda",
+  "text": "jaamacadda"
+ },
+ {
+  "key": "shaaha",
+  "text": "shaaha"
+ },
+ {
+  "key": "gurigayga",
+  "text": "gurigayga"
+ },
+ {
+  "key": "buuggayga",
+  "text": "buuggayga"
+ },
+ {
+  "key": "magaaladayda",
+  "text": "magaaladayda"
+ },
+ {
+  "key": "wiilkii",
+  "text": "wiilkii"
+ },
+ {
+  "key": "maxaadrabtaa",
+  "text": "Maxaad rabtaa?"
+ },
+ {
+  "key": "yaayimid",
+  "text": "Yaa yimid?"
+ },
+ {
+  "key": "xaggeebaadkatimid",
+  "text": "Xaggee baad ka timid?"
+ },
+ {
+  "key": "goormaayaadimanaysaa",
+  "text": "Goorma ayaad imanaysaa?"
+ },
+ {
+  "key": "sideebaadutimid",
+  "text": "Sidee baad u timid?"
+ },
+ {
+  "key": "waaimmisa",
+  "text": "Waa immisa?"
+ },
+ {
+  "key": "mafiicantahay",
+  "text": "Ma fiicantahay?"
+ },
+ {
+  "key": "kow",
+  "text": "kow"
+ },
+ {
+  "key": "laba",
+  "text": "laba"
+ },
+ {
+  "key": "saddex",
+  "text": "saddex"
+ },
+ {
+  "key": "afar",
+  "text": "afar"
+ },
+ {
+  "key": "shan",
+  "text": "shan"
+ },
+ {
+  "key": "lix",
+  "text": "lix"
+ },
+ {
+  "key": "toddoba",
+  "text": "toddoba"
+ },
+ {
+  "key": "siddeed",
+  "text": "siddeed"
+ },
+ {
+  "key": "sagaal",
+  "text": "sagaal"
+ },
+ {
+  "key": "toban",
+  "text": "toban"
+ },
+ {
+  "key": "labaatan",
+  "text": "labaatan"
+ },
+ {
+  "key": "boqol",
+  "text": "boqol"
+ },
+ {
+  "key": "kun",
+  "text": "kun"
+ },
+ {
+  "key": "suuq",
+  "text": "suuq"
+ },
+ {
+  "key": "waaqaali",
+  "text": "Waa qaali."
+ },
+ {
+  "key": "waajaban",
+  "text": "Waa jaban."
+ },
+ {
+  "key": "waxigadhim",
+  "text": "Wax iga dhim."
+ },
+ {
+  "key": "hagaag",
+  "text": "Hagaag."
+ },
+ {
+  "key": "isiilabakiilo",
+  "text": "I sii laba kiilo."
+ },
+ {
+  "key": "waaniibsanayaa",
+  "text": "Waan iibsanayaa."
+ },
+ {
+  "key": "hilib",
+  "text": "hilib"
+ },
+ {
+  "key": "bariis",
+  "text": "bariis"
+ },
+ {
+  "key": "moos",
+  "text": "moos"
+ },
+ {
+  "key": "caanogeel",
+  "text": "caano geel"
+ },
+ {
+  "key": "bar",
+  "text": "bar"
+ },
+ {
+  "key": "maxaadrabtaawalaal",
+  "text": "Maxaad rabtaa, walaal?"
+ },
+ {
+  "key": "mooskawaaimmisa",
+  "text": "Mooska waa immisa?"
+ },
+ {
+  "key": "kiiladawaalabadoollar",
+  "text": "Kiilada waa laba doollar."
+ },
+ {
+  "key": "waaqaaliwaxigadhim",
+  "text": "Waa qaali. Wax iga dhim."
+ },
+ {
+  "key": "hagaaghaldoollariyobar",
+  "text": "Hagaag, hal doollar iyo bar."
+ },
+ {
+  "key": "hagaaglabakiiloisii",
+  "text": "Hagaag, laba kiilo i sii."
+ },
+ {
+  "key": "alxamdulillaah",
+  "text": "Alxamdulillaah"
+ },
+ {
+  "key": "inshaaallaah",
+  "text": "In shaa Allaah"
+ },
+ {
+  "key": "maashaallaah",
+  "text": "Maasha Allaah"
+ },
+ {
+  "key": "ilaahayhakubarakeeyo",
+  "text": "Ilaahay ha ku barakeeyo."
+ },
+ {
+  "key": "allahaunaxariisto",
+  "text": "Allaha u naxariisto."
+ },
+ {
+  "key": "ciidwanaagsan",
+  "text": "Ciid wanaagsan."
+ },
+ {
+  "key": "ciidmubaarak",
+  "text": "Ciid mubaarak."
+ },
+ {
+  "key": "ramadaankariim",
+  "text": "Ramadaan kariim."
+ },
+ {
+  "key": "salaadda",
+  "text": "salaadda"
+ },
+ {
+  "key": "masjidka",
+  "text": "masjidka"
+ },
+ {
+  "key": "waxaanahayardayjaamacadeed",
+  "text": "Waxaan ahay arday jaamacadeed."
+ },
+ {
+  "key": "waxaandhiganayaadhaqaalaha",
+  "text": "Waxaan dhiganayaa dhaqaalaha."
+ },
+ {
+  "key": "waxaankunoolahaylondon",
+  "text": "Waxaan ku noolahay London."
+ },
+ {
+  "key": "waxaankudhashayingiriiska",
+  "text": "Waxaan ku dhashay Ingiriiska."
+ },
+ {
+  "key": "bishasoosocotaimtixaannoayaanleeyahay",
+  "text": "Bisha soo socota imtixaanno ayaan leeyahay."
+ },
+ {
+  "key": "waxaanrabaainaankashaqeeyomaaliyadda",
+  "text": "Waxaan rabaa inaan ka shaqeeyo maaliyadda."
+ },
+ {
+  "key": "soomaalisifiicanbaanufahmaa",
+  "text": "Soomaali si fiican baan u fahmaa."
+ },
+ {
+  "key": "laakiinhadalkawaankuliitaa",
+  "text": "Laakiin hadalka waan ku liitaa."
+ },
+ {
+  "key": "waanbaranayaa",
+  "text": "Waan baranayaa."
+ },
+ {
+  "key": "kusoodhowowadeersafarkusideeahaa",
+  "text": "Ku soo dhowow, adeer! Safarku sidee ahaa?"
+ },
+ {
+  "key": "waafiicnaamahadsanidxoogaawaandaalanahay",
+  "text": "Waa fiicnaa, mahadsanid. Xoogaa waan daalanahay."
+ },
+ {
+  "key": "qoyskalondonsideeyihiin",
+  "text": "Qoyska London sidee yihiin?"
+ },
+ {
+  "key": "dhammaanwaanabadwaykusalaamayaan",
+  "text": "Dhammaan waa nabad, way ku salaamayaan."
+ },
+ {
+  "key": "immisatoddobaadayaadjoogaysaa",
+  "text": "Immisa toddobaad ayaad joogaysaa?"
+ },
+ {
+  "key": "labatoddobaadayaanjoogayaa",
+  "text": "Laba toddobaad ayaan joogayaa."
+ },
+ {
+  "key": "wiilkaygamaxaadcuntaymaanta",
+  "text": "Wiilkayga, maxaad cuntay maanta?"
+ },
+ {
+  "key": "weliwaxbamacunin",
+  "text": "Weli waxba ma cunin."
+ },
+ {
+  "key": "kaalayfadhiisobariisiyohilibayaankuusameeyay",
+  "text": "Kaalay, fadhiiso. Bariis iyo hilib ayaan kuu sameeyay."
+ },
+ {
+  "key": "mahadsanidayeeyoilaahayhakubarakeeyo",
+  "text": "Mahadsanid ayeeyo, Ilaahay ha ku barakeeyo."
+ },
+ {
+  "key": "waxbarashadaadusideetahay",
+  "text": "Waxbarashadaadu sidee tahay?"
+ },
+ {
+  "key": "waafiicantahaybishasoosocotaimtixaannoayaanleeyahay",
+  "text": "Waa fiican tahay. Bisha soo socota imtixaanno ayaan leeyahay."
+ },
+ {
+  "key": "halooiskawarran",
+  "text": "Haloo, iska warran?"
+ },
+ {
+  "key": "waanabadadeeradigusideetahay",
+  "text": "Waa nabad adeer. Adigu sidee tahay?"
+ },
+ {
+  "key": "alxamdulillaahgoormaayaadimanaysaa",
+  "text": "Alxamdulillaah. Goorma ayaad imanaysaa?"
+ },
+ {
+  "key": "inshaaallaahbishashanaadayaanimanayaa",
+  "text": "In shaa Allaah, bisha shanaad ayaan imanayaa."
+ },
+ {
+  "key": "maashaallaahwaankusugaynaa",
+  "text": "Maasha Allaah. Waan ku sugaynaa."
+ },
+ {
+  "key": "mahadsanidqoyskaoodhanigasalaan",
+  "text": "Mahadsanid. Qoyska oo dhan iga salaan."
+ },
+ {
+  "key": "iskawarranwaanabadmahadsanid",
+  "text": "Iska warran? Waa nabad, mahadsanid."
+ }
+]
