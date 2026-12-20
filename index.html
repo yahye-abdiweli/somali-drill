@@ -255,11 +255,13 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const micEngine = () => SR && !(inClaude && window.top !== window) ? "browser" : CDICT ? "claude" : SR ? "browser" : "none";
 let DJ = null; /* the one dictation job running now */
 function wireDict(){ if (!CDICT || CDICT._wired) return; CDICT._wired = 1;
-  CDICT.onFinal(({text}) => { if (DJ) DJ.got += (DJ.got ? " " : "") + text; });
-  CDICT.onState(({state}) => { if (state === "idle" && DJ) { const j = DJ; DJ = null; clearTimeout(j.t); j.off(); if (j.got.trim()) j.onText([j.got.trim()]); else toast("Didn't catch that. Try again, or reveal and mark yourself."); } }); }
+  CDICT.onFinal(({text}) => { if (DJ) { DJ.got += (DJ.got ? " " : "") + text; DJ.part = ""; } });
+  if (CDICT.onPartial) CDICT.onPartial(({text}) => { if (DJ) DJ.part = text; });
+  CDICT.onState(({state}) => { if (state === "idle" && DJ) { const j = DJ; DJ = null; clearTimeout(j.t); j.off();
+    setTimeout(() => { const said = (j.got + " " + (j.part || "")).trim(); if (said) j.onText([said]); else toast("The mic didn't hear anything. Speak right after pressing 🎤, then press it again to stop."); }, 400); } }); }
 function listenClaude(btn, onText){ if (DJ) { CDICT.stop().catch(() => {}); return; }
   const lbl = btn.textContent, off = () => { btn.classList.remove("live"); btn.textContent = lbl; };
-  DJ = {got: "", onText, off}; btn.classList.add("live"); btn.textContent = "Listening… (click to stop)";
+  DJ = {got: "", part: "", onText, off}; btn.classList.add("live"); btn.textContent = "Listening… (click to stop)";
   CDICT.start().catch(e => { DJ = null; off(); toast(e && e.code === "not_granted" ? "Microphone not allowed for this page. See the Mic check on the home page." : "Couldn't start the mic. Try again."); });
   DJ.t = setTimeout(() => { if (DJ) CDICT.stop().catch(() => {}); }, 7000); }
 function listen(btn, onText){ const eng = micEngine(); if (eng === "claude") return listenClaude(btn, onText);
@@ -284,7 +286,10 @@ function lev(a, b){ const m = a.length, n = b.length, d = Array.from({length:m+1
 const DIG = {0:"eber",1:"kow",2:"laba",3:"saddex",4:"afar",5:"shan",6:"lix",7:"toddoba",8:"siddeed",9:"sagaal",10:"toban"};
 function phon(s){ s = s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(10|[0-9])\b/g, d => " " + DIG[d] + " ").replace(/[^a-z ]/g, "");
   return s.replace(/kh/g,"k").replace(/dh/g,"d").replace(/th/g,"d").replace(/sh/g,"s").replace(/ch/g,"s").replace(/ph/g,"f").replace(/x/g,"h").replace(/q/g,"k").replace(/c/g,"k").replace(/g/g,"k").replace(/v/g,"f").replace(/z/g,"s").replace(/j/g,"y").replace(/[ei]/g,"i").replace(/[ou]/g,"u").replace(/y/g,"i").replace(/w/g,"u").replace(/h(?=[^aiu]|$)/g,"").replace(/ /g,"").replace(/(.)\1+/g,"$1"); }
-const sound = (heard, target) => { const p = phon(heard), q = phon(target); return 1 - lev(p, q) / Math.max(q.length, 1); };
+const sound = (heard, target) => { const p = phon(heard), q = phon(target), whole = 1 - lev(p, q) / Math.max(q.length, 1);
+  const tw = target.split(/\s+/).map(phon).filter(Boolean), hw = heard.split(/\s+/).map(phon).filter(Boolean);
+  const hits = tw.filter(w => hw.some(x => 1 - lev(x, w) / Math.max(w.length, 1) >= .6) || p.includes(w)).length, words = tw.length ? hits / tw.length : 0;
+  return Math.max(whole, words * .95); };
 function diffHTML(got, want){ const a = got, b = want, m = a.length, n = b.length, d = Array.from({length:m+1}, () => Array(n+1).fill(0)); for (let i = m-1; i >= 0; i--) for (let j = n-1; j >= 0; j--) d[i][j] = a[i] === b[j] ? d[i+1][j+1] + 1 : Math.max(d[i+1][j], d[i][j+1]);
   let i = 0, j = 0, out = ""; const esc = c => c.replace(/[&<>]/g, x => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[x]));
   while (i < m && j < n) { if (a[i] === b[j]) { out += esc(a[i]); i++; j++; } else if (d[i+1][j] >= d[i][j+1]) { out += `<del>${esc(a[i])}</del>`; i++; } else { out += `<ins>${esc(b[j])}</ins>`; j++; } }
@@ -358,7 +363,7 @@ function bindDrill(){ const box = $("#drill"); if (!box) return; drawDrill();
     if (b.dataset.say || b.dataset.slow) return;
     if (b.hasAttribute("data-again")) { D.i = 0; D.right = 0; D.items.sort(() => Math.random() - .5); drawDrill(); return; }
     if (b.hasAttribute("data-mic")) { listen(b, alts => { const best = alts.map(a => ({a, s:sound(a, it.so)})).sort((x, y) => y.s - x.s)[0];
-      const fb = $("#fb"), ok = best.s >= .7, mid = best.s >= .5; if (fb.querySelector("[data-rate]")) fb.innerHTML = "";
+      const lax = micEngine() === "claude", fb = $("#fb"), ok = best.s >= (lax ? .6 : .7), mid = best.s >= (lax ? .4 : .5); if (fb.querySelector("[data-rate]")) fb.innerHTML = "";
       fb.innerHTML = `<div class="feedback ${ok ? "good" : mid ? "mid" : "bad"}">${ok ? "✓ That's it." : mid ? "Close." : "Not matching yet."} <span class="mu">The mic heard: “${h(best.a)}” (${Math.round(best.s * 100)}% sound match)</span>${ok ? "" : `<br><span class="sm">Speech recognition writes Somali loosely, so it judges the sound, not the spelling. If you're sure you said it right, reveal and press Got it.</span>`}</div>`; if (ok) reveal(it, true); }); return; }
     if (b.hasAttribute("data-show")) { reveal(it, false); return; }
     if (b.dataset.rate) { const q = +b.dataset.rate; grade(it.k, q); if (q === 2 && !it._missed) D.right++; if (q === 0) { it._missed = true; D.items.push(it); } D.i++; drawDrill(); return; }
