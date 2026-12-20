@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Somali with a tutor</title>
+<style>
+:root{--bg:#0b0f14;--pn:#141a22;--pn2:#1b232e;--ln:#26303d;--tx:#f2f5f8;--mu:#8b98a8;--g:#34d399;--r:#f87171;--y:#fbbf24;--ac:#4189dd}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:8px;background:var(--pn2);padding:9px 16px;min-height:42px}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--ac);color:#fff;font-weight:700}
+button.on{background:var(--ac);color:#fff;font-weight:600}
+button.ok{background:rgba(52,211,153,.18);color:var(--g)}
+button.bad{background:rgba(248,113,113,.16);color:var(--r)}
+button.meh{background:rgba(251,191,36,.15);color:var(--y)}
+input{background:#0b0f14;border:1.5px solid var(--ln);border-radius:8px;padding:10px 12px;width:100%}
+input:focus{outline:none;border-color:var(--ac)}
+.wrap{max-width:900px;margin:0 auto;padding:26px 20px 70px}
+header{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+header h1{font-size:26px;font-weight:650;margin:0}
+header .star{display:inline-block;width:22px;height:22px;background:var(--ac);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);vertical-align:-3px;margin-right:8px}
+header span{color:var(--mu);font-size:14px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:20px;margin-bottom:16px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.9px;color:var(--mu);margin:0 0 12px;font-weight:650}
+h3{margin:0 0 6px;font-size:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mu{color:var(--mu)}.sm{font-size:13px}
+.hide{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--pn2);border-radius:10px;padding:12px}.stat b{display:block;font-size:22px}.stat span{color:var(--mu);font-size:13px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.unit{text-align:left;background:var(--pn2);border:1.5px solid transparent;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.unit:hover{border-color:var(--ln)}.unit.next{border-color:var(--ac)}
+.unit b{font-size:16px}.unit .sub{color:var(--mu);font-size:13px}
+.pips{display:flex;gap:6px;font-size:12px;margin-top:5px;flex-wrap:wrap}
+.pip{padding:1px 8px;border-radius:99px;background:var(--bg);color:var(--mu)}.pip.done{background:rgba(52,211,153,.15);color:var(--g)}
+.tutor{background:var(--pn2);border-left:3px solid var(--ac);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+.tutor .who{color:#9cc3f0;font-weight:650;font-size:13px;text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px}
+.tutor p{margin:0 0 8px}.tutor p:last-child{margin:0}
+.trap{border-left-color:var(--y)}.trap .who{color:var(--y)}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 6px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:middle}
+th{color:var(--mu);font-weight:600;font-size:13px}
+td.so{font-weight:600;font-size:17px}
+.say{min-height:30px;padding:3px 10px;font-size:13px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.mode{text-align:left;padding:14px;border-radius:12px}.mode b{display:block;font-size:16px}.mode span{color:var(--mu);font-size:13px}
+.prompt{font-size:clamp(22px,4vw,32px);font-weight:650;margin:6px 0 4px}
+.answer{font-size:clamp(20px,3.6vw,28px);font-weight:650;color:#9cc3f0;margin:10px 0 4px}
+.feedback{border-radius:10px;padding:12px 14px;margin-top:12px}
+.feedback.good{background:rgba(52,211,153,.12);color:#a7f3d0}.feedback.bad{background:rgba(248,113,113,.12);color:#fecaca}.feedback.mid{background:rgba(251,191,36,.12);color:#fde68a}
+.diff ins{background:rgba(52,211,153,.25);text-decoration:none;border-radius:3px}.diff del{background:rgba(248,113,113,.3);border-radius:3px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.bubble{max-width:80%;padding:10px 14px;border-radius:14px;margin:8px 0}
+.bubble.them{background:var(--pn2);border-bottom-left-radius:4px}
+.bubble.me{background:rgba(65,137,221,.2);margin-left:auto;border-bottom-right-radius:4px}
+.bubble .w{font-size:12px;color:var(--mu);font-weight:650}
+.bar{height:6px;background:var(--pn2);border-radius:99px;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:var(--ac)}
+.voicebanner{border-left:3px solid var(--y)}
+.mic.live{background:var(--r);color:#fff}
+a{color:#9cc3f0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1><span class="star"></span>Somali with a tutor</h1><span id="clock">0 min today</span></header>
+<div id="app"></div>
+</div>
+<script>
+/* ===== Content. Each unit: tutor notes, word/phrase table, grammar drills, conversations. ===== */
+const U = [
+{id:"sounds", t:"Sounds and spelling", sub:"c, x, dh, kh, q, long vowels",
+ notes:[
+  ["You already hear Somali perfectly. The gap for you is the written form. Somali has been written in Latin letters since 1972, and a few letters stand for sounds English doesn't have."],
+  ["c is the throat sound in cunto (food) and caano (milk). x is the breathy h in xalay (last night). dh is a d with the tongue curled back, as in dhaqaale (economy). kh is like the ch in Scottish 'loch'. q is a k pushed deep in the throat, as in qalin (pen)."],
+  ["Long vowels are written twice: dal means country, daal means tiredness. lab is male, laab is chest. Hear the length, then write it."],
+  ["The apostrophe marks a short catch in the throat, as in su'aal (question)."]],
+ trap:"The most common mistake for heritage speakers is writing one vowel where you hear a long one: 'cano' instead of caano. If the vowel is stretched when you say it, double it.",
+ words:[["cunto","food"],["caano","milk"],["xalay","last night"],["dhakhtar","doctor"],["qalin","pen"],["su'aal","question"],["dhaqaale","economy"],["khudaar","vegetables"],["xoolo","livestock"],["shaah","tea"],["biyo","water"],["guri","house"],["dal","country"],["daal","tiredness"],["qof","person"],["lacag","money"]],
+ gram:[
+  {q:"Which spelling means 'milk'?", o:["cano","caano","kaano","caanno"], a:1, why:"Long a is written aa, and the throat sound at the start is c."},
+  {q:"Which letter writes the breathy h in 'xalay' (last night)?", o:["h","kh","x","c"], a:2, why:"x is the breathy h. Plain h is the soft English h."},
+  {q:"dal or daal: which one means 'tiredness'?", o:["dal","daal"], a:1, why:"daal has the long vowel. dal is country."},
+  {q:"How do you write 'question'?", o:["suaal","su'aal","su'al","suwaal"], a:1, why:"The apostrophe marks the catch, and the second a is long."}],
+ convo:[]},
+
+{id:"greet", t:"Greetings", sub:"salaan, how are you, goodbye",
+ notes:[["A Somali greeting is a little exchange, not one word. After the salaam, people ask after your health, your family and 'what's new'. Answering only 'fine' sounds cold to elders, so add mahadsanid (thank you) and ask back."],["Iska warran is the everyday 'how's it going'. The reply is Nabad or Waa nabad: literally 'peace', meaning all is well."]],
+ trap:"Sidee tahay asks one person. For a group, it's Sidee tihiin. Using the singular to a room of relatives is a small slip people notice.",
+ words:[["Assalaamu calaykum","peace be upon you"],["Wacalaykum assalaam","and peace be upon you (reply)"],["Iska warran?","how's it going?"],["Waa nabad.","all is well (lit. it's peace)"],["Sidee tahay?","how are you? (to one person)"],["Sidee tihiin?","how are you? (to a group)"],["Waan fiicnahay, mahadsanid.","I'm fine, thank you."],["Adigu ma fiicantahay?","and are you well?"],["Magacaa?","what's your name?"],["Magacaygu waa Yaxye.","my name is Yahye."],["Ku soo dhowow.","welcome (to one person)"],["Subax wanaagsan.","good morning"],["Habeen wanaagsan.","good night"],["Nabad gelyo.","goodbye"],["Mahadsanid.","thank you"],["Adaa mudan.","you're welcome (lit. you deserve it)"]],
+ gram:[
+  {q:"You walk into a room of five relatives. How are you?", o:["Sidee tahay?","Sidee tihiin?","Iska warran adeer?"], a:1, why:"tihiin is the plural 'you are'. tahay is for one person."},
+  {q:"Someone says 'Iska warran?'. The natural reply:", o:["Waa nabad.","Mahadsanid.","Nabad gelyo."], a:0, why:"Waa nabad = all is well. Nabad gelyo is goodbye."},
+  {q:"Someone thanks you. You reply:", o:["Waan fiicnahay.","Adaa mudan.","Ku soo dhowow."], a:1, why:"Adaa mudan, 'you deserve it', is the polite answer to mahadsanid."}],
+ convo:[]},
+
+{id:"family", t:"Family", sub:"adeer, abti, eeddo, habaryar",
+ notes:[["Somali splits relatives by side of the family. Your father's brother is adeer, your mother's brother is abti. Father's sister is eeddo, mother's sister is habaryar. Elders also use adeer for any young man as a warm address."],["'My' on family words is short and joined on: aabbahay (my father), hooyaday (my mother), walaalkay (my brother), walaashay (my sister)."]],
+ trap:"walaal alone just means sibling. To be clear, say walaalkay (my brother) or walaashay (my sister).",
+ words:[["aabbe","father"],["hooyo","mother"],["walaal","sibling"],["walaalkay","my brother"],["walaashay","my sister"],["awoowe","grandfather"],["ayeeyo","grandmother"],["adeer","paternal uncle"],["abti","maternal uncle"],["eeddo","paternal aunt"],["habaryar","maternal aunt"],["ina-adeer","cousin (child of your adeer)"],["qoys","family"],["carruur","children"],["Aabbahay wuxuu ku nool yahay London.","my father lives in London."],["Immisa walaal baad leedahay?","how many siblings do you have?"],["Waxaan leeyahay saddex walaal.","I have three siblings."]],
+ gram:[
+  {q:"Your mother's brother is your…", o:["adeer","abti","eeddo","awoowe"], a:1, why:"abti is the maternal uncle. adeer is the paternal one."},
+  {q:"Your father's sister is your…", o:["habaryar","eeddo","ayeeyo"], a:1, why:"eeddo is the paternal aunt. habaryar is the mother's sister."},
+  {q:"'My sister' is…", o:["walaalkay","walaashay","walaal"], a:1, why:"walaal is feminine here, so 'my' becomes -shay. walaalkay is my brother."}],
+ convo:[]},
+
+{id:"focus", t:"Waa, baa and ayaa", sub:"the little words every sentence needs",
+ notes:[["A Somali statement needs a marker that says what the sentence is about. You use them without thinking. The point here is to see the pattern, so you can build long sentences on purpose."],["waa marks a plain statement: Waa nabad (it's fine). Joined with a pronoun it gives waan (I), waad (you), wuu (he), way (she, they), waannu (we, not including you) and waynu (we, including you)."],["baa or ayaa puts the spotlight on one word: Yaxye ayaa yimid means it was Yahye who came. Waxaan… opens a 'what I…' sentence: Waxaan rabaa shaah, what I want is tea, so I want tea."]],
+ trap:"Don't stack two markers on one sentence ('Waan shaah baan rabaa'). Pick waan for a plain statement, or put baa/ayaa after the word you want to stress.",
+ words:[["Waan cunayaa.","I'm eating."],["Wuu yimid.","he came."],["Way tagtay.","she went."],["Yaxye ayaa yimid.","it was Yahye who came."],["Shaah baan rabaa.","it's tea I want."],["Waxaan rabaa shaah.","I want tea."],["Waxay tahay macallimad.","she is a teacher."],["Waynu tagaynaa.","we're going (you and me)."],["Waannu tagaynaa.","we're going (not you)."]],
+ gram:[
+  {q:"You and your cousin are both going. 'We're going':", o:["Waannu tagaynaa.","Waynu tagaynaa.","Way tagayaan."], a:1, why:"waynu includes the listener. waannu leaves them out."},
+  {q:"Stress that it was TEA you wanted:", o:["Waan shaah rabaa.","Shaah baan rabaa.","Waa shaah rabaa."], a:1, why:"baa goes straight after the word in focus (shaah), and the pronoun joins it: baan."},
+  {q:"'He came' as a plain statement:", o:["Wuu yimid.","Way yimid.","Waan yimid."], a:0, why:"wuu = waa + uu (he)."}],
+ convo:[]},
+
+{id:"verbs", t:"Verbs: now, always, before", sub:"tag, rab, keen in three tenses",
+ notes:[["Somali verbs change their ending for the person. Learn one verb fully and the rest follow. Take tag (go): waan tagaa (I go, as a habit), waan tagayaa (I'm going), waan tagay (I went)."],["Feminine 'she' and 'you' add a t: waad tagtaa, way tagtaa. We adds n: waannu tagnaa. Plural you and they end in -aan: waad tagtaan, way tagaan."],["Negatives use ma and drop waa: ma tago (I don't go), ma tagin (I didn't go)."]],
+ trap:"The habit form and the 'right now' form are different: waan tagaa is 'I go (usually)', waan tagayaa is 'I'm going now / I will go'. English speakers often use only one.",
+ table:{head:["","tag (go), habit","right now","past"],rows:[["I","waan tagaa","waan tagayaa","waan tagay"],["you","waad tagtaa","waad tagaysaa","waad tagtay"],["he","wuu tagaa","wuu tagayaa","wuu tagay"],["she","way tagtaa","way tagaysaa","way tagtay"],["we","waannu tagnaa","waannu tagaynaa","waannu tagnay"],["you (pl)","waad tagtaan","waad tagaysaan","waad tagteen"],["they","way tagaan","way tagayaan","way tageen"]]},
+ words:[["Waan rabaa.","I want."],["Waad rabtaa.","you want."],["Way rabaan.","they want."],["Shalay suuqa ayaan tagay.","yesterday I went to the market."],["Berri jaamacadda ayaan tagayaa.","tomorrow I'm going to the university."],["Ma tago.","I don't go."],["Ma tagin.","I didn't go."],["Kaalay!","come! (to one person)"],["Fadhiiso.","sit down."],["Ii sheeg.","tell me."]],
+ gram:[
+  {q:"She goes (as a habit): way ___", o:["tagaa","tagtaa","tagtay","tagaan"], a:1, why:"she adds t: tagtaa. tagtay is the past."},
+  {q:"They went: way ___", o:["tagaan","tageen","tagayaan"], a:1, why:"-een is the past ending for they and plural you."},
+  {q:"I didn't go:", o:["Waan tagin.","Ma tagin.","Ma tago."], a:1, why:"The past negative is ma + -in. Ma tago is 'I don't go'."},
+  {q:"You want (one person): waad ___", o:["rabaa","rabtaa","rabtaan"], a:1, why:"'you' (singular) takes t: rabtaa. rabtaan is plural."}],
+ convo:[]},
+
+{id:"nouns", t:"The: -ka, -ta and friends", sub:"gender and 'the' on the end of the word",
+ notes:[["Somali puts 'the' on the end of the noun, and its form shows the gender. Masculine words take -ka (or -ga, -ha, -a after certain sounds). Feminine words take -ta (or -da, -sha)."],["wiil → wiilka (the boy), buug → buugga (the book), guri → guriga (the house). gabar → gabadha (the girl), magaalo → magaalada (the city), hooyo → hooyada (the mother)."],["Swap -ka/-ta for -kii/-tii when the thing was already mentioned or belongs to the past: wiilkii (that boy we talked about)."]],
+ trap:"You can't guess gender from English. Learn each noun together with its 'the': buugga, magaalada. The ending you hear is the rule.",
+ words:[["wiilka","the boy"],["gabadha","the girl"],["buugga","the book"],["guriga","the house"],["magaalada","the city"],["suuqa","the market"],["jaamacadda","the university"],["shaaha","the tea"],["gurigayga","my house"],["buuggayga","my book"],["magaaladayda","my city"],["wiilkii","the boy (already mentioned)"]],
+ gram:[
+  {q:"magaalo (city) is feminine. 'The city':", o:["magaalaka","magaalada","magaalaha"], a:1, why:"Feminine 'the' here is -da."},
+  {q:"'My house':", o:["gurigayga","guritayda","gurigaaga"], a:0, why:"guri is masculine, so 'my' is -gayga. -gaaga is 'your'."},
+  {q:"The boy we were talking about:", o:["wiilka","wiilkii","wiilkan"], a:1, why:"-kii points back to something already known. -kan means 'this'."}],
+ convo:[]},
+
+{id:"ask", t:"Questions and numbers", sub:"maxaa, xaggee, goorma, immisa",
+ notes:[["Question words usually pair with baa/ayaa, which is why 'where' questions sound like Xaggee baad…: xaggee + baa + aad (you)."],["Numbers: kow, laba, saddex, afar, shan, lix, toddoba, siddeed, sagaal, toban. Then labaatan (20), boqol (100), kun (1,000). The noun after a number stays singular: laba buug, two books."]],
+ trap:"ma at the start makes a yes/no question: Ma fiicantahay? (are you well?). Without it the same words are a statement.",
+ words:[["Maxaad rabtaa?","what do you want?"],["Yaa yimid?","who came?"],["Xaggee baad ka timid?","where have you come from?"],["Goorma ayaad imanaysaa?","when are you coming?"],["Sidee baad u timid?","how did you come?"],["Waa immisa?","how much is it?"],["Ma fiicantahay?","are you well?"],["kow","one"],["laba","two"],["saddex","three"],["afar","four"],["shan","five"],["lix","six"],["toddoba","seven"],["siddeed","eight"],["sagaal","nine"],["toban","ten"],["labaatan","twenty"],["boqol","hundred"],["kun","thousand"]],
+ gram:[
+  {q:"'When are you coming?'", o:["Xaggee ayaad imanaysaa?","Goorma ayaad imanaysaa?","Sidee ayaad imanaysaa?"], a:1, why:"goorma = when. xaggee = where."},
+  {q:"Two books:", o:["laba buugag","laba buug","buug laba"], a:1, why:"After a number the noun stays singular."},
+  {q:"Turn 'Waad fiicantahay' (you're well) into a yes/no question:", o:["Ma fiicantahay?","Maxaa fiicantahay?","Waa fiicantahay?"], a:0, why:"ma at the front makes a yes/no question."}],
+ convo:[]},
+
+{id:"market", t:"At the market", sub:"prices, haggling, food",
+ notes:[["In the suuq, haggling is expected, and doing it in Somali gets you a better price than doing it in English. The key phrase is Wax iga dhim: take something off for me."]],
+ trap:"qaali means expensive and jaban means cheap. Waa qaali on its own is a normal opener, not rude.",
+ words:[["suuq","market"],["Waa immisa?","how much is it?"],["Waa qaali.","it's expensive."],["Waa jaban.","it's cheap."],["Wax iga dhim.","give me a discount."],["Hagaag.","OK, fine."],["I sii laba kiilo.","give me two kilos."],["Waan iibsanayaa.","I'll buy it."],["hilib","meat"],["bariis","rice"],["moos","banana"],["caano geel","camel milk"],["lacag","money"],["bar","half"]],
+ gram:[
+  {q:"The seller says a price you think is too high:", o:["Waa jaban.","Waa qaali, wax iga dhim.","Waan iibsanayaa."], a:1, why:"qaali = expensive, plus the haggling phrase."},
+  {q:"'Give me two kilos':", o:["I sii laba kiilo.","Ii sheeg laba kiilo.","Laba kiilo waan rabay."], a:0, why:"I sii = give me. Ii sheeg is 'tell me'."}],
+ convo:[{title:"Haggling for bananas", lines:[
+  ["Iibiye","Maxaad rabtaa, walaal?","What would you like, brother?"],
+  ["me","Mooska waa immisa?","How much are the bananas?"],
+  ["Iibiye","Kiilada waa laba doollar.","Two dollars a kilo."],
+  ["me","Waa qaali. Wax iga dhim.","That's expensive. Give me a discount."],
+  ["Iibiye","Hagaag, hal doollar iyo bar.","OK, one and a half dollars."],
+  ["me","Hagaag, laba kiilo i sii.","Fine, give me two kilos."]]}]},
+
+{id:"faith", t:"Faith and occasions", sub:"Eid, Ramadan, condolences, blessings",
+ notes:[["These phrases fill every family conversation. Using them at the right moment matters more than grammar: it shows respect."],["When someone has died, say Allaha u naxariisto (may God have mercy on them). For good news, Maasha Allaah. For plans, In shaa Allaah."]],
+ trap:"Don't answer good news with In shaa Allaah. That's for the future. For good news it's Maasha Allaah or Alxamdulillaah.",
+ words:[["Alxamdulillaah","praise be to God"],["In shaa Allaah","if God wills"],["Maasha Allaah","what God has willed (on good news)"],["Ilaahay ha ku barakeeyo.","may God bless you."],["Allaha u naxariisto.","may God have mercy on them."],["Ciid wanaagsan.","happy Eid."],["Ciid mubaarak.","blessed Eid."],["Ramadaan kariim.","generous Ramadan (Ramadan greeting)"],["salaadda","the prayer"],["masjidka","the mosque"]],
+ gram:[
+  {q:"Your cousin got into university:", o:["In shaa Allaah","Maasha Allaah","Allaha u naxariisto"], a:1, why:"Good news gets Maasha Allaah."},
+  {q:"A neighbour's grandfather has passed away:", o:["Allaha u naxariisto.","Ciid wanaagsan.","Ilaahay ha ku barakeeyo."], a:0, why:"Allaha u naxariisto is the condolence phrase."}],
+ convo:[]},
+
+{id:"me", t:"Talking about yourself", sub:"studies, work, where you live",
+ notes:[["Your relatives will ask what you study, where you live and what you'll do next. Waxaan… gives you a frame for all of it: Waxaan ahay (I am), Waxaan dhiganayaa (I'm studying), Waxaan rabaa inaan… (I want to…)."]],
+ trap:"After Waxaan rabaa, use inaan + verb: Waxaan rabaa inaan shaqeeyo (I want to work), not 'Waxaan rabaa shaqeeyo'.",
+ words:[["Waxaan ahay arday jaamacadeed.","I'm a university student."],["Waxaan dhiganayaa dhaqaalaha.","I'm studying economics."],["Waxaan ku noolahay London.","I live in London."],["Waxaan ku dhashay Ingiriiska.","I was born in England."],["Bisha soo socota imtixaanno ayaan leeyahay.","next month I have exams."],["Waxaan rabaa inaan ka shaqeeyo maaliyadda.","I want to work in finance."],["Soomaali si fiican baan u fahmaa.","I understand Somali well."],["Laakiin hadalka waan ku liitaa.","but my speaking is weak."],["Waan baranayaa.","I'm learning."]],
+ gram:[
+  {q:"'I want to work in finance':", o:["Waxaan rabaa shaqeeyo maaliyadda.","Waxaan rabaa inaan ka shaqeeyo maaliyadda.","Waan rabaa inaan maaliyadda."], a:1, why:"rabaa + inaan + verb. ka shaqee = work in."},
+  {q:"'I'm studying economics':", o:["Waxaan dhiganayaa dhaqaalaha.","Waxaan dhigtay dhaqaale.","Dhaqaale baan dhigan."], a:0, why:"dhiganayaa is the 'right now / ongoing' form."}],
+ convo:[]},
+
+{id:"family-talk", t:"Visiting family", sub:"role-plays: airport, ayeeyo, phone call",
+ notes:[["These are the conversations you'll actually have on a visit home. Read the other person's line, say your reply out loud before you reveal it, then compare. Speed comes from doing each one several times."]],
+ trap:"Elders speak fast and run words together (waxaan → waxaan, 'waan' → 'aan'). If you understand them but freeze when replying, that's exactly what these drills fix: say the short reply first, then add to it.",
+ words:[],
+ gram:[],
+ convo:[
+  {title:"Arriving: your abti meets you at the airport", lines:[
+   ["Abti","Ku soo dhowow, adeer! Safarku sidee ahaa?","Welcome! How was the trip?"],
+   ["me","Waa fiicnaa, mahadsanid. Xoogaa waan daalanahay.","It was good, thanks. I'm a bit tired."],
+   ["Abti","Qoyska London sidee yihiin?","How's the family in London?"],
+   ["me","Dhammaan waa nabad, way ku salaamayaan.","Everyone's well, they send you their greetings."],
+   ["Abti","Immisa toddobaad ayaad joogaysaa?","How many weeks are you staying?"],
+   ["me","Laba toddobaad ayaan joogayaa.","I'm staying two weeks."]]},
+  {title:"At ayeeyo's house", lines:[
+   ["Ayeeyo","Wiilkayga, maxaad cuntay maanta?","My boy, what have you eaten today?"],
+   ["me","Weli waxba ma cunin.","I haven't eaten anything yet."],
+   ["Ayeeyo","Kaalay, fadhiiso. Bariis iyo hilib ayaan kuu sameeyay.","Come, sit. I made you rice and meat."],
+   ["me","Mahadsanid ayeeyo, Ilaahay ha ku barakeeyo.","Thank you grandma, may God bless you."],
+   ["Ayeeyo","Waxbarashadaadu sidee tahay?","How are your studies going?"],
+   ["me","Waa fiican tahay. Bisha soo socota imtixaanno ayaan leeyahay.","Good. I have exams next month."]]},
+  {title:"Phone call with your adeer", lines:[
+   ["Adeer","Haloo, iska warran?","Hello, how's it going?"],
+   ["me","Waa nabad adeer. Adigu sidee tahay?","All good, uncle. How are you?"],
+   ["Adeer","Alxamdulillaah. Goorma ayaad imanaysaa?","Praise God. When are you coming?"],
+   ["me","In shaa Allaah, bisha shanaad ayaan imanayaa.","God willing, I'm coming in May."],
+   ["Adeer","Maasha Allaah. Waan ku sugaynaa.","Wonderful. We're waiting for you."],
+   ["me","Mahadsanid. Qoyska oo dhan iga salaan.","Thank you. Say hello to the whole family for me."]]}]}
+];
+
+/* ===== Storage (wrapped: storage can be blocked) ===== */
+const store = { get(k, d){ try { const v = localStorage.getItem("so_" + k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }, set(k, v){ try { localStorage.setItem("so_" + k, JSON.stringify(v)); } catch(e){} } };
+let S = store.get("state", {done:{}, srs:{}, mins:{}, flags:[]});
+const save = () => store.set("state", S);
+const today = () => new Date().toISOString().slice(0, 10);
+
+/* ===== Time tracking: counts while the tab is visible and you've done something in the last 60 s ===== */
+let lastAct = Date.now(); ["click","keydown","pointermove"].forEach(ev => addEventListener(ev, () => lastAct = Date.now(), {passive:true}));
+setInterval(() => { if (document.visibilityState === "visible" && Date.now() - lastAct < 60000) { const d = today(); S.mins[d] = (S.mins[d] || 0) + 1/6; save(); clockUI(); } }, 10000);
+function clockUI(){ const m = Math.floor(S.mins[today()] || 0), tot = Math.floor(Object.values(S.mins).reduce((a,b)=>a+b,0)); document.getElementById("clock").textContent = `${m} min today · ${tot} min total`; }
+
+/* ===== Voice: only natural Somali voices. Pre-recorded audio (window.SO_AUDIO) wins if present. ===== */
+let VOICE = null;
+function loadVoices(){ if (!("speechSynthesis" in window)) return; const vs = speechSynthesis.getVoices().filter(v => /^so(-|_|$)/i.test(v.lang)); vs.sort((a,b) => (/natural|neural|online/i.test(b.name) - /natural|neural|online/i.test(a.name))); VOICE = vs[0] || null; if (window.__ready && route.v === "home") render(); }
+if ("speechSynthesis" in window) { speechSynthesis.addEventListener("voiceschanged", loadVoices); loadVoices(); }
+const audioKey = t => t.toLowerCase().replace(/[^a-z']/g, "");
+function speak(text, slow){
+  if (window.SO_AUDIO && SO_AUDIO[audioKey(text)]) { const a = new Audio(SO_AUDIO[audioKey(text)]); a.playbackRate = slow ? .8 : 1; a.play(); return; }
+  if (!VOICE) { toast("No natural Somali voice in this browser yet. Open this page in Microsoft Edge to hear it."); return; }
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = VOICE; u.lang = VOICE.lang; u.rate = slow ? .72 : .92; speechSynthesis.speak(u);
+}
+const hasAudio = () => !!(VOICE || window.SO_AUDIO);
+
+/* ===== Speech recognition (Chrome sends audio to Google, which understands Somali) ===== */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function listen(btn, onText){ if (!SR) { toast("This browser can't listen. Say it aloud, then reveal and mark yourself."); return; }
+  const r = new SR(); r.lang = "so-SO"; r.interimResults = false; r.maxAlternatives = 3; btn.classList.add("live"); btn.textContent = "Listening…";
+  r.onresult = e => { const alts = [...e.results[0]].map(x => x.transcript); onText(alts); };
+  r.onerror = e => toast(e.error === "not-allowed" ? "Microphone blocked: allow it in the browser's address bar." : "Didn't catch that. Try again, or reveal and mark yourself.");
+  r.onend = () => { btn.classList.remove("live"); btn.textContent = "🎤 Say it"; };
+  r.start(); }
+
+/* ===== Spaced repetition (Leitner boxes) ===== */
+const GAP = [0, 1, 3, 7, 14, 30];
+function grade(key, q){ const c = S.srs[key] || {b:0}; c.b = q === 2 ? Math.min(5, c.b + 1) : q === 1 ? Math.max(1, c.b) : 0; const d = new Date(); d.setDate(d.getDate() + (q === 0 ? 0 : GAP[c.b])); c.due = d.toISOString().slice(0,10); S.srs[key] = c; save(); }
+const isDue = key => { const c = S.srs[key]; return !c || c.due <= today(); };
+
+/* ===== Text checking ===== */
+const norm = s => s.toLowerCase().replace(/[’`´]/g, "'").replace(/[.,!?;:"]/g, "").replace(/\s+/g, " ").trim();
+const deLong = s => s.replace(/([aeiou])\1/g, "$1");
+function lev(a, b){ const m = a.length, n = b.length, d = Array.from({length:m+1}, (_, i) => [i, ...Array(n).fill(0)]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[m][n]; }
+function diffHTML(got, want){ const a = got, b = want, m = a.length, n = b.length, d = Array.from({length:m+1}, () => Array(n+1).fill(0)); for (let i = m-1; i >= 0; i--) for (let j = n-1; j >= 0; j--) d[i][j] = a[i] === b[j] ? d[i+1][j+1] + 1 : Math.max(d[i+1][j], d[i][j+1]);
+  let i = 0, j = 0, out = ""; const esc = c => c.replace(/[&<>]/g, x => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[x]));
+  while (i < m && j < n) { if (a[i] === b[j]) { out += esc(a[i]); i++; j++; } else if (d[i+1][j] >= d[i][j+1]) { out += `<del>${esc(a[i])}</del>`; i++; } else { out += `<ins>${esc(b[j])}</ins>`; j++; } }
+  while (i < m) out += `<del>${esc(a[i++])}</del>`; while (j < n) out += `<ins>${esc(b[j++])}</ins>`; return out; }
+function why(got, want){ const g = norm(got), w = norm(want);
+  if (deLong(g) === deLong(w)) return "Only the vowel length is off. Say it slowly: a stretched vowel is written twice.";
+  if (g.replace(/h/g, "x") === w.replace(/h/g, "x") || g.replace(/k/g, "q") === w.replace(/k/g, "q")) return "Close: check x vs h, and q vs k. They're different sounds in Somali.";
+  if (g.replace(/'/g, "") === w.replace(/'/g, "")) return "Just the apostrophe: it marks the catch in the throat.";
+  if (lev(g, w) <= 2) return "Very close: one or two letters.";
+  return "Compare it letter by letter below, then say the right version aloud twice."; }
+
+/* ===== UI ===== */
+let route = {v:"home"};
+const $ = s => document.querySelector(s), app = () => document.getElementById("app");
+const h = s => s.replace(/[&<>"]/g, x => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[x]));
+function toast(msg){ let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#26303d;padding:10px 16px;border-radius:10px;max-width:90vw;z-index:9;font-size:14px"; document.body.appendChild(t); } t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 4200); }
+const go = r => { route = r; render(); scrollTo(0, 0); };
+const play = t => `<button class="say" data-say="${h(t)}">▶</button><button class="say" data-slow="${h(t)}">slow</button>`;
+const allItems = () => U.flatMap(u => [...u.words.map(w => ({u, k:"w:" + w[0], so:w[0], en:w[1]})), ...u.convo.flatMap(c => c.lines.filter(l => l[0] === "me").map(l => ({u, k:"c:" + l[1], so:l[1], en:l[2]})))]);
+
+function render(){ const r = route; app().innerHTML = r.v === "home" ? home() : r.v === "unit" ? unitView(U.find(u => u.id === r.id)) : r.v === "drill" ? drillView() : r.v === "flags" ? flagsView() : ""; bind(); clockUI(); }
+
+function home(){
+  const items = allItems(), due = items.filter(i => S.srs[i.k] && isDue(i.k)).length, learned = items.filter(i => (S.srs[i.k] || {}).b >= 3).length;
+  const next = U.find(u => !["read","say","write","grammar","talk"].every(p => S.done[u.id + ":" + p] || (p === "grammar" && !u.gram.length) || (p === "talk" && !u.convo.length) || ((p === "say" || p === "write") && !u.words.length)));
+  return `${hasAudio() ? "" : `<div class="card tutor voicebanner"><div class="who">Audio</div><p>This browser has no natural Somali voice, so the ▶ buttons stay quiet rather than play a robotic one. Open this page in <b>Microsoft Edge</b> to use its neural Somali voices (Muuse and Ubax), or ask Claude to record every line as audio.</p></div>`}
+  <div class="card"><h2>Today</h2><div class="stats"><div class="stat"><b>${due}</b><span>reviews due</span></div><div class="stat"><b>${learned}</b><span>of ${items.length} solid</span></div><div class="stat"><b>${Math.floor(S.mins[today()] || 0)}</b><span>minutes today</span></div></div>
+  <div class="row" style="margin-top:14px">${due ? `<button class="pri" data-review>Review ${due} due</button>` : ""}${next ? `<button class="${due ? "" : "pri"}" data-unit="${next.id}">Continue: ${h(next.t)}</button>` : ""}<button data-mixed>Mixed speaking drill</button></div></div>
+  <div class="card"><h2>Lessons</h2><div class="units">${U.map((u, i) => { const parts = ["read", u.words.length && "say", u.words.length && "write", u.gram.length && "grammar", u.convo.length && "talk"].filter(Boolean);
+    return `<button class="unit ${next === u ? "next" : ""}" data-unit="${u.id}"><span class="mu sm">Lesson ${i+1}</span><b>${h(u.t)}</b><span class="sub">${h(u.sub)}</span><div class="pips">${parts.map(p => `<span class="pip ${S.done[u.id + ":" + p] ? "done" : ""}">${p}</span>`).join("")}</div></button>`; }).join("")}</div></div>
+  <div class="card"><h2>How this works</h2><p class="mu sm" style="margin:0">Each lesson opens with a short explanation from your tutor, then the words and phrases, then four kinds of practice: <b>say it</b> (English in, you speak Somali, the mic checks you), <b>write it</b> (spelling, with the reason for each mistake), <b>grammar</b> (choose the right form and see why), and <b>talk</b> (role-plays from real visits). Anything you mark "again" comes back today, and anything you get right comes back after 1, 3, 7, 14 and 30 days. If a Somali line looks wrong to you, press ⚑ and it's saved to a list you can send back to Claude to fix. ${S.flags.length ? `<a href="#" data-flags>${S.flags.length} flagged</a>` : ""}</p></div>`;
+}
+
+function unitView(u){
+  const tabs = ["read", u.words.length && "say", u.words.length && "write", u.gram.length && "grammar", u.convo.length && "talk"].filter(Boolean), tab = route.tab || "read";
+  let body = "";
+  if (tab === "read") body = `${u.notes.map((p, i) => `<div class="tutor">${i === 0 ? `<div class="who">Tutor</div>` : ""}<p>${h(p[0])}</p></div>`).join("")}<div class="tutor trap"><div class="who">Watch out</div><p>${h(u.trap)}</p></div>
+    ${u.table ? `<table style="margin-bottom:16px"><tr>${u.table.head.map(x => `<th>${h(x)}</th>`).join("")}</tr>${u.table.rows.map(r => `<tr>${r.map((x, i) => i ? `<td class="so">${h(x)} ${play(x)}</td>` : `<td class="mu">${h(x)}</td>`).join("")}</tr>`).join("")}</table>` : ""}
+    ${u.words.length ? `<table>${u.words.map(w => `<tr><td class="so">${h(w[0])}</td><td class="mu">${h(w[1])}</td><td style="white-space:nowrap;text-align:right">${play(w[0])}<button class="say" data-flag="${h(w[0])}" title="Looks wrong">⚑</button></td></tr>`).join("")}</table>` : ""}
+    ${u.convo.length ? u.convo.map(c => `<h2 style="margin-top:18px">${h(c.title)}</h2>${c.lines.map(l => `<div class="bubble ${l[0] === "me" ? "me" : "them"}"><div class="w">${l[0] === "me" ? "You" : h(l[0])}</div>${h(l[1])} ${play(l[1])}<div class="mu sm">${h(l[2])}</div></div>`).join("")}`).join("") : ""}
+    <div class="row" style="margin-top:16px"><button class="pri" data-done="read" data-next="${tabs[1] || ""}">I've read it${tabs[1] ? ", start practising" : ""}</button></div>`;
+  else body = `<div id="drill"></div>`;
+  return `<div class="card"><div class="row" style="justify-content:space-between"><div><span class="mu sm">Lesson ${U.indexOf(u) + 1}</span><h3>${h(u.t)}</h3></div><button data-home>← All lessons</button></div>
+    <div class="row" style="margin-top:12px">${tabs.map(t => `<button class="${t === tab ? "on" : ""}" data-tab="${t}">${t}</button>`).join("")}</div></div><div class="card">${body}</div>`;
+}
+
+/* ----- drill engine ----- */
+let D = null;
+function startDrill(kind, items, onDone){ D = {kind, items, i:0, right:0, onDone}; }
+function drillView(){ return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${D.kind === "review" ? "Review" : "Mixed speaking drill"}</h3><button data-home>← All lessons</button></div></div><div class="card"><div id="drill"></div></div>`; }
+function drawDrill(){ const box = $("#drill"); if (!box || !D) return; const n = D.items.length;
+  if (D.i >= n) { box.innerHTML = `<h3>Done: ${D.right} of ${n} first time</h3><p class="mu">${D.right / n >= .8 ? "Solid. Move on, and the misses come back in your reviews." : "Run it again now while it's fresh. Repeating straight away is what makes it stick."}</p><div class="row"><button class="pri" data-again>Again</button><button data-home>All lessons</button></div>`; if (D.onDone) D.onDone(); return; }
+  const it = D.items[D.i], bar = `<div class="mu sm">${D.i + 1} / ${n}</div><div class="bar"><i style="width:${D.i / n * 100}%"></i></div>`;
+  if (D.kind === "write") { box.innerHTML = `${bar}<div class="mu sm">Write it in Somali${hasAudio() ? " (or press ▶ and write what you hear)" : ""}</div><div class="prompt">${h(it.en)}</div>${hasAudio() ? play(it.so) : ""}<div style="margin-top:12px"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the Somali"></div><div class="row" style="margin-top:10px"><button class="pri" data-check>Check</button><button data-reveal>Show me</button></div><div id="fb"></div>`; setTimeout(() => $("#ans") && $("#ans").focus(), 30); return; }
+  if (D.kind === "grammar") { box.innerHTML = `${bar}<div class="prompt" style="font-size:22px">${h(it.q)}</div><div class="choices">${it.o.map((o, k) => `<button data-pick="${k}">${h(o)}</button>`).join("")}</div><div id="fb"></div>`; return; }
+  // say / review / talk: English → speak Somali
+  const ctx = it.ctx ? `<div class="bubble them"><div class="w">${h(it.ctx[0])}</div>${h(it.ctx[1])} ${play(it.ctx[1])}<div class="mu sm">${h(it.ctx[2])}</div></div>` : "";
+  box.innerHTML = `${bar}${ctx}<div class="mu sm">${it.ctx ? "Your reply, in Somali, out loud:" : "Say it in Somali, out loud:"}</div><div class="prompt">${h(it.en)}</div>
+    <div class="row" style="margin-top:12px"><button class="mic" data-mic>🎤 Say it</button><button class="pri" data-show>Reveal</button></div><div id="fb"></div>`; }
+
+function bindDrill(){ const box = $("#drill"); if (!box) return; drawDrill();
+  box.onclick = e => { const b = e.target.closest("button"); if (!b) return; const it = D.items[D.i];
+    if (b.dataset.say || b.dataset.slow) return;
+    if (b.hasAttribute("data-again")) { D.i = 0; D.right = 0; D.items.sort(() => Math.random() - .5); drawDrill(); return; }
+    if (b.hasAttribute("data-mic")) { listen(b, alts => { const best = alts.map(a => ({a, d:lev(norm(a), norm(it.so)) / Math.max(4, norm(it.so).length)})).sort((x, y) => x.d - y.d)[0];
+      const fb = $("#fb"), ok = best.d <= .18, mid = best.d <= .4; fb.innerHTML = `<div class="feedback ${ok ? "good" : mid ? "mid" : "bad"}">Heard: “${h(best.a)}”<br>${ok ? "That's it." : mid ? "Nearly. Reveal and compare." : "Not quite. Reveal and try again."}</div>`; if (ok) reveal(it, true); }); return; }
+    if (b.hasAttribute("data-show")) { reveal(it, false); return; }
+    if (b.dataset.rate) { const q = +b.dataset.rate; grade(it.k, q); if (q === 2 && !it._missed) D.right++; if (q === 0) { it._missed = true; D.items.push(it); } D.i++; drawDrill(); return; }
+    if (b.hasAttribute("data-check")) { const got = $("#ans").value; if (!got.trim()) return; const ok = norm(got) === norm(it.so), fb = $("#fb");
+      fb.innerHTML = ok ? `<div class="feedback good">Correct. ${hasAudio() ? play(it.so) : ""}</div><div class="row" style="margin-top:10px"><button class="pri" data-next>Next</button></div>` : `<div class="feedback bad">${h(why(got, it.so))}<div class="diff" style="font-size:20px;margin-top:6px">${diffHTML(norm(got), norm(it.so))}</div><div class="mu sm">Red: what you wrote that shouldn't be there. Green: what was missing.</div></div><div class="row" style="margin-top:10px"><button class="pri" data-next>Next</button></div>`;
+      grade(it.k, ok ? 2 : 0); if (ok && !it._missed) D.right++; if (!ok) { it._missed = true; D.items.push(Object.assign({}, it)); } return; }
+    if (b.hasAttribute("data-reveal")) { $("#fb").innerHTML = `<div class="answer">${h(it.so)}</div><div class="row"><button class="pri" data-next>Next</button></div>`; grade(it.k, 0); it._missed = true; D.items.push(Object.assign({}, it)); return; }
+    if (b.hasAttribute("data-next")) { D.i++; drawDrill(); return; }
+    if (b.dataset.pick !== undefined) { const k = +b.dataset.pick, ok = k === it.a; [...box.querySelectorAll("[data-pick]")].forEach((x, j) => { x.disabled = true; if (j === it.a) x.classList.add("ok"); else if (j === k) x.classList.add("bad"); });
+      $("#fb").innerHTML = `<div class="feedback ${ok ? "good" : "bad"}">${ok ? "Right." : "Not this one."} ${h(it.why)}</div><div class="row" style="margin-top:10px"><button class="pri" data-next>Next</button></div>`; if (ok && !it._missed) D.right++; if (!ok) { it._missed = true; D.items.push(Object.assign({}, it)); } return; }
+  };
+  box.onkeydown = e => { if (e.key === "Enter" && e.target.id === "ans") { const c = box.querySelector("[data-check]"), n = box.querySelector("[data-next]"); (n || c) && (n || c).click(); } };
+}
+function reveal(it, heardOk){ const fb = $("#fb"); fb.innerHTML += `<div class="answer">${h(it.so)} ${play(it.so)}<button class="say" data-flag="${h(it.so)}" title="Looks wrong">⚑</button></div><div class="mu sm">How did you do?</div><div class="row" style="margin-top:8px"><button class="bad" data-rate="0">Again</button><button class="meh" data-rate="1">Hard</button><button class="ok" data-rate="2">${heardOk ? "Got it (heard)" : "Got it"}</button></div>`; if (hasAudio()) speak(it.so); }
+
+function unitItems(u, tab){
+  if (tab === "say" || tab === "write") return u.words.map(w => ({k:(tab === "write" ? "s:" : "w:") + w[0], so:w[0], en:w[1]})).sort(() => Math.random() - .5);
+  if (tab === "grammar") return u.gram.map(g => Object.assign({}, g));
+  if (tab === "talk") return u.convo.flatMap(c => c.lines.map((l, i) => l[0] === "me" ? {k:"c:" + l[1], so:l[1], en:l[2], ctx:c.lines[i-1]} : null).filter(Boolean));
+  return [];
+}
+
+function flagsView(){ return `<div class="card"><div class="row" style="justify-content:space-between"><h3>Lines you flagged</h3><button data-home>← All lessons</button></div><p class="mu">Copy this list and paste it to Claude to get them corrected.</p><textarea style="width:100%;min-height:200px;background:#0b0f14;border:1.5px solid var(--ln);border-radius:8px;padding:10px" readonly>${h(S.flags.join("\n"))}</textarea><div class="row" style="margin-top:10px"><button data-clearflags>Clear list</button></div></div>`; }
+
+function bind(){
+  const a = app();
+  a.onclick = e => { const b = e.target.closest("[data-say],[data-slow],[data-unit],[data-tab],[data-home],[data-done],[data-review],[data-mixed],[data-flag],[data-flags],[data-clearflags]"); if (!b) return;
+    if (b.dataset.say) return speak(b.dataset.say); if (b.dataset.slow) return speak(b.dataset.slow, true);
+    if (b.dataset.flag) { if (!S.flags.includes(b.dataset.flag)) { S.flags.push(b.dataset.flag); save(); } toast("Flagged. It's saved in your list on the home page."); return; }
+    if (b.hasAttribute("data-flags")) { e.preventDefault(); return go({v:"flags"}); }
+    if (b.hasAttribute("data-clearflags")) { S.flags = []; save(); return go({v:"home"}); }
+    if (b.dataset.unit) return go({v:"unit", id:b.dataset.unit, tab:"read"});
+    if (b.hasAttribute("data-home")) return go({v:"home"});
+    if (b.dataset.tab) return go({v:"unit", id:route.id, tab:b.dataset.tab});
+    if (b.dataset.done) { S.done[route.id + ":" + b.dataset.done] = 1; save(); return b.dataset.next ? go({v:"unit", id:route.id, tab:b.dataset.next}) : go({v:"home"}); }
+    if (b.hasAttribute("data-review")) { const its = allItems().filter(i => S.srs[i.k] && isDue(i.k)).map(i => ({k:i.k, so:i.so, en:i.en})).sort(() => Math.random() - .5).slice(0, 25); startDrill("review", its); return go({v:"drill"}); }
+    if (b.hasAttribute("data-mixed")) { const seen = U.filter(u => S.done[u.id + ":read"]); const pool = (seen.length ? seen : U.slice(0, 2)).flatMap(u => unitItems(u, "say").concat(unitItems(u, "talk"))).sort(() => Math.random() - .5).slice(0, 15); startDrill("mixed", pool); return go({v:"drill"}); }
+  };
+  if (route.v === "unit" && route.tab !== "read") { const u = U.find(x => x.id === route.id); startDrill(route.tab, unitItems(u, route.tab), () => { S.done[u.id + ":" + route.tab] = 1; save(); }); bindDrill(); }
+  if (route.v === "drill") bindDrill();
+}
+render(); window.__ready = 1;
+</script>
+</body>
+</html>
