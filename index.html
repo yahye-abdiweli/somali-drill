@@ -254,11 +254,11 @@ function listenClaude(btn, onText){ if (DJ) { CDICT.stop().catch(() => {}); retu
   DJ.t = setTimeout(() => { if (DJ) CDICT.stop().catch(() => {}); }, 7000); }
 function listen(btn, onText){ const eng = micEngine(); if (eng === "claude") return listenClaude(btn, onText);
   if (eng === "none") { toast("This browser can't listen (Safari and Firefox can't do Somali). Use Edge or Chrome, or say it aloud and mark yourself."); return; }
-  const r = new SR(); r.lang = "so-SO"; r.interimResults = false; r.maxAlternatives = 3; btn.classList.add("live"); btn.textContent = "Listening…";
+  const lbl0 = btn.textContent, r = new SR(); r.lang = "so-SO"; r.interimResults = false; r.maxAlternatives = 3; btn.classList.add("live"); btn.textContent = "Listening…";
   r.onresult = e => { const alts = [...e.results[0]].map(x => x.transcript); onText(alts); };
   r.onerror = e => { if ((e.error === "not-allowed" || e.error === "service-not-allowed") && CDICT) { btn.classList.remove("live"); btn.textContent = "🎤 Say it"; return listenClaude(btn, onText); }
     toast({"not-allowed": "Microphone blocked. See the Mic check on the home page.", "service-not-allowed": "Microphone blocked. See the Mic check on the home page.", "audio-capture": "No microphone found. Check your Mac's input device.", "network": "Speech recognition needs internet.", "language-not-supported": "This browser can't recognise Somali. Use Edge or Chrome."}[e.error] || "Didn't catch that. Try again, or reveal and mark yourself."); };
-  r.onend = () => { btn.classList.remove("live"); btn.textContent = "🎤 Say it"; };
+  r.onend = () => { btn.classList.remove("live"); btn.textContent = lbl0; };
   r.start(); }
 
 /* ===== Spaced repetition (Leitner boxes) ===== */
