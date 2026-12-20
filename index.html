@@ -233,12 +233,12 @@ if (inClaude) { claude.use("tts").then(t => { CTTS = t; if (window.__ready && ro
 const audioKey = t => t.toLowerCase().replace(/[^a-z']/g, "");
 function speak(text, slow){
   if (window.SO_AUDIO && SO_AUDIO[audioKey(text)]) { const a = new Audio(SO_AUDIO[audioKey(text)]); a.playbackRate = slow ? .8 : 1; a.play(); return; }
-  if (!VOICE && CTTS) { CTTS.speak(text, {language: "so", rate: slow ? .72 : .95}).catch(e => { if (e && e.code === "not_granted") toast("Claude voice is turned off for this page."); }); return; }
+  if (!VOICE && CTTS && S.claudeVoice) { CTTS.speak(text, {language: "so", rate: slow ? .72 : .95}).catch(e => { if (e && e.code === "not_granted") toast("Claude voice is turned off for this page."); }); return; }
   if (!VOICE) { toast("No natural Somali voice in this browser yet. Open this page in Microsoft Edge to hear it."); return; }
   speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = VOICE; u.lang = VOICE.lang; u.rate = slow ? .72 : .92; speechSynthesis.speak(u);
 }
-const hasAudio = () => !!(VOICE || window.SO_AUDIO || CTTS);
-const voiceName = () => window.SO_AUDIO ? "recorded audio" : VOICE ? VOICE.name : CTTS ? "Claude voice (Somali accent may be imperfect)" : "none";
+const hasAudio = () => !!(VOICE || window.SO_AUDIO || (CTTS && S.claudeVoice));
+const voiceName = () => window.SO_AUDIO ? "recorded audio" : VOICE ? VOICE.name : CTTS && S.claudeVoice ? "Claude voice (English accent)" : "none here. Open the GitHub site in Microsoft Edge for Muuse, a native Somali voice";
 
 /* ===== Speech recognition (Chrome sends audio to Google, which understands Somali) ===== */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -300,13 +300,13 @@ function render(){ const r = route; app().innerHTML = r.v === "home" ? home() : 
 function home(){
   const items = allItems(), due = items.filter(i => S.srs[i.k] && isDue(i.k)).length, learned = items.filter(i => (S.srs[i.k] || {}).b >= 3).length;
   const next = U.find(u => !["read","say","write","grammar","talk"].every(p => S.done[u.id + ":" + p] || (p === "grammar" && !u.gram.length) || (p === "talk" && !u.convo.length) || ((p === "say" || p === "write") && !u.words.length)));
-  return `${hasAudio() ? "" : `<div class="card tutor voicebanner"><div class="who">Audio</div><p>This browser has no natural Somali voice, so the ▶ buttons stay quiet rather than play a robotic one. Open this page in <b>Microsoft Edge</b> to use its neural Somali voices (Muuse and Ubax).</p></div>`}
+  return `${hasAudio() ? "" : `<div class="card tutor voicebanner"><div class="who">Audio</div><p>No native Somali voice here, so the ▶ buttons stay quiet rather than play one with an English accent. For Muuse, a native Somali voice, open <b>yahye-abdiweli.github.io/somali-drill</b> in <b>Microsoft Edge</b>.</p></div>`}
   <div class="card"><h2>Today</h2><div class="stats"><div class="stat"><b>${due}</b><span>reviews due</span></div><div class="stat"><b>${learned}</b><span>of ${items.length} solid</span></div><div class="stat"><b>${Math.floor(S.mins[today()] || 0)}</b><span>minutes today</span></div></div>
   <div class="row" style="margin-top:14px">${due ? `<button class="pri" data-review>Review ${due} due</button>` : ""}${next ? `<button class="${due ? "" : "pri"}" data-unit="${next.id}">Continue: ${h(next.t)}</button>` : ""}<button data-mixed>Mixed speaking drill</button></div></div>
   <div class="card"><h2>Lessons</h2><div class="units">${U.map((u, i) => { const parts = ["read", u.words.length && "say", u.words.length && "write", u.gram.length && "grammar", u.convo.length && "talk"].filter(Boolean);
     return `<button class="unit ${next === u ? "next" : ""}" data-unit="${u.id}"><span class="mu sm">Lesson ${i+1}</span><b>${h(u.t)}</b><span class="sub">${h(u.sub)}</span><div class="pips">${parts.map(p => `<span class="pip ${S.done[u.id + ":" + p] ? "done" : ""}">${p}</span>`).join("")}</div></button>`; }).join("")}</div></div>
   <div class="card"><h2>Mic and audio check</h2><table class="sm"><tr><td class="mu">Voice</td><td>${h(voiceName())}</td></tr><tr><td class="mu">Microphone</td><td>${{browser: "browser speech recognition, set to Somali (so-SO)", claude: "Claude dictation (inside claude.ai)", none: "not available in this browser"}[micEngine()]}</td></tr></table>
-    <div class="row" style="margin-top:10px"><button data-mictest>🎤 Test the mic: say “Iska warran”</button><button data-voicetest>▶ Test the voice</button></div>
+    <div class="row" style="margin-top:10px"><button data-mictest>🎤 Test the mic: say “Iska warran”</button><button data-voicetest>▶ Test the voice</button>${CTTS && !VOICE ? `<button data-cvoice>${S.claudeVoice ? "Turn off" : "Use"} Claude's voice (English accent)</button>` : ""}</div>
     <details style="margin-top:12px"><summary class="mu sm" style="cursor:pointer">If the mic doesn't work</summary><ol class="sm mu" style="margin:8px 0 0 18px;padding:0">
     <li><b>Mac:</b> System Settings › Privacy &amp; Security › Microphone. Turn on Microsoft Edge, Google Chrome and Claude.</li>
     <li><b>Edge:</b> click the padlock left of the address › Permissions for this site › Microphone › Allow. Or open edge://settings/content/microphone and add this site under Allow.</li>
@@ -375,9 +375,10 @@ function flagsView(){ return `<div class="card"><div class="row" style="justify-
 
 function bind(){
   const a = app();
-  a.onclick = e => { const b = e.target.closest("[data-say],[data-slow],[data-unit],[data-tab],[data-home],[data-done],[data-review],[data-mixed],[data-flag],[data-flags],[data-clearflags],[data-mictest],[data-voicetest]"); if (!b) return;
+  a.onclick = e => { const b = e.target.closest("[data-say],[data-slow],[data-unit],[data-tab],[data-home],[data-done],[data-review],[data-mixed],[data-flag],[data-flags],[data-clearflags],[data-mictest],[data-voicetest],[data-cvoice]"); if (!b) return;
     if (b.dataset.say) return speak(b.dataset.say); if (b.dataset.slow) return speak(b.dataset.slow, true);
     if (b.dataset.flag) { if (!S.flags.includes(b.dataset.flag)) { S.flags.push(b.dataset.flag); save(); } toast("Flagged. It's saved in your list on the home page."); return; }
+    if (b.hasAttribute("data-cvoice")) { S.claudeVoice = !S.claudeVoice; save(); return render(); }
     if (b.hasAttribute("data-voicetest")) return speak("Iska warran? Waa nabad, mahadsanid.");
     if (b.hasAttribute("data-mictest")) { const lbl = b.textContent; return listen(b, alts => { b.textContent = lbl; toast("Heard: “" + alts[0] + "” · " + Math.round(sound(alts[0], "Iska warran") * 100) + "% sound match" + (sound(alts[0], "Iska warran") >= .7 ? " ✓ the mic works." : ". The mic works, but it heard something else.")); }); }
     if (b.hasAttribute("data-flags")) { e.preventDefault(); return go({v:"flags"}); }
