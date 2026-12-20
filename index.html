@@ -231,14 +231,24 @@ if ("speechSynthesis" in window) { speechSynthesis.addEventListener("voiceschang
 let CTTS = null, CDICT = null; const inClaude = !!(window.claude && claude.use);
 if (inClaude) { claude.use("tts").then(t => { CTTS = t; if (window.__ready && route.v === "home") render(); }).catch(() => {}); claude.use("dictation").then(d => { CDICT = d; wireDict(); if (window.__ready && route.v === "home") render(); }).catch(() => {}); }
 const audioKey = t => t.toLowerCase().replace(/[^a-z']/g, "");
-function speak(text, slow){
-  if (window.SO_AUDIO && SO_AUDIO[audioKey(text)]) { const a = new Audio(SO_AUDIO[audioKey(text)]); a.playbackRate = slow ? .8 : 1; a.play(); return; }
+function speak(text, slow, who){
+  const src = audioSrc(text, pickVoice(text, who));
+  if (src) { if (PLAYING) PLAYING.pause(); const a = new Audio(src); a.preservesPitch = true; a.playbackRate = slow ? .75 : 1; PLAYING = a; a.play().catch(() => toast("Tap ▶ again to play.")); return; }
   if (!VOICE && CTTS && S.claudeVoice) { CTTS.speak(text, {language: "so", rate: slow ? .72 : .95}).catch(e => { if (e && e.code === "not_granted") toast("Claude voice is turned off for this page."); }); return; }
   if (!VOICE) { toast("No natural Somali voice in this browser yet. Open this page in Microsoft Edge to hear it."); return; }
   speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = VOICE; u.lang = VOICE.lang; u.rate = slow ? .72 : .92; speechSynthesis.speak(u);
 }
-const hasAudio = () => !!(VOICE || window.SO_AUDIO || (CTTS && S.claudeVoice));
-const voiceName = () => window.SO_AUDIO ? "recorded audio" : VOICE ? VOICE.name : CTTS && S.claudeVoice ? "Claude voice (English accent)" : "none here. Open the GitHub site in Microsoft Edge for Muuse, a native Somali voice";
+/* Recorded audio in two native voices, Muuse (male) and Ubax (female).
+   GitHub copy: audio/manifest.json + audio/<voice>/<file>.mp3. claude.ai copy: audio.js (built in, loaded after the page). */
+let AUD = null, PLAYING = null;
+const rerenderHome = () => { if (window.__ready && route.v === "home") render(); };
+fetch("audio/manifest.json").then(r => r.ok ? r.json() : null).then(m => { if (m && !AUD) { AUD = {kind:"url", names:m}; rerenderHome(); } }).catch(() => {});
+setTimeout(() => { const sc = document.createElement("script"); sc.src = "audio.js"; sc.onload = () => { if (window.SO_AUDIO_DATA) { AUD = Object.assign({kind:"data"}, SO_AUDIO_DATA); rerenderHome(); } }; sc.onerror = () => {}; document.head.appendChild(sc); }, 50);
+const FEMALE = /ayeeyo|hooyo|eeddo|habaryar/i;
+function pickVoice(text, who){ const v = S.voice || "mix"; if (v !== "mix") return v; if (who) return FEMALE.test(who) ? "ubax" : "muuse"; let x = 0; for (const c of text) x = (x * 31 + c.charCodeAt(0)) | 0; return x & 1 ? "ubax" : "muuse"; }
+function audioSrc(text, voice){ if (!AUD) return null; const k = audioKey(text); if (AUD.kind === "url") return AUD.names[k] ? `audio/${voice}/${AUD.names[k]}` : null; return (AUD[voice] || {})[k] || null; }
+const hasAudio = () => !!(VOICE || AUD || (CTTS && S.claudeVoice));
+const voiceName = () => AUD ? `recorded native Somali voices, works everywhere: ${{mix:"Muuse and Ubax mixed", muuse:"Muuse only", ubax:"Ubax only"}[S.voice || "mix"]}` : VOICE ? VOICE.name : CTTS && S.claudeVoice ? "Claude voice (English accent)" : "none here. Open the GitHub site in Microsoft Edge for Muuse, a native Somali voice";
 
 /* ===== Speech recognition (Chrome sends audio to Google, which understands Somali) ===== */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -292,7 +302,7 @@ const $ = s => document.querySelector(s), app = () => document.getElementById("a
 const h = s => s.replace(/[&<>"]/g, x => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[x]));
 function toast(msg){ let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#26303d;padding:10px 16px;border-radius:10px;max-width:90vw;z-index:9;font-size:14px"; document.body.appendChild(t); } t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 4200); }
 const go = r => { route = r; render(); scrollTo(0, 0); };
-const play = t => `<button class="say" data-say="${h(t)}">▶</button><button class="say" data-slow="${h(t)}">slow</button>`;
+const play = (t, who) => `<button class="say" data-say="${h(t)}" data-who="${h(who || "")}">▶</button><button class="say" data-slow="${h(t)}" data-who="${h(who || "")}">slow</button>`;
 const allItems = () => U.flatMap(u => [...u.words.map(w => ({u, k:"w:" + w[0], so:w[0], en:w[1]})), ...u.convo.flatMap(c => c.lines.filter(l => l[0] === "me").map(l => ({u, k:"c:" + l[1], so:l[1], en:l[2]})))]);
 
 function render(){ const r = route; app().innerHTML = r.v === "home" ? home() : r.v === "unit" ? unitView(U.find(u => u.id === r.id)) : r.v === "drill" ? drillView() : r.v === "flags" ? flagsView() : ""; bind(); clockUI(); }
@@ -306,7 +316,7 @@ function home(){
   <div class="card"><h2>Lessons</h2><div class="units">${U.map((u, i) => { const parts = ["read", u.words.length && "say", u.words.length && "write", u.gram.length && "grammar", u.convo.length && "talk"].filter(Boolean);
     return `<button class="unit ${next === u ? "next" : ""}" data-unit="${u.id}"><span class="mu sm">Lesson ${i+1}</span><b>${h(u.t)}</b><span class="sub">${h(u.sub)}</span><div class="pips">${parts.map(p => `<span class="pip ${S.done[u.id + ":" + p] ? "done" : ""}">${p}</span>`).join("")}</div></button>`; }).join("")}</div></div>
   <div class="card"><h2>Mic and audio check</h2><table class="sm"><tr><td class="mu">Voice</td><td>${h(voiceName())}</td></tr><tr><td class="mu">Microphone</td><td>${{browser: "browser speech recognition, set to Somali (so-SO)", claude: "Claude dictation (inside claude.ai)", none: "not available in this browser"}[micEngine()]}</td></tr></table>
-    <div class="row" style="margin-top:10px"><button data-mictest>🎤 Test the mic: say “Iska warran”</button><button data-voicetest>▶ Test the voice</button>${CTTS && !VOICE ? `<button data-cvoice>${S.claudeVoice ? "Turn off" : "Use"} Claude's voice (English accent)</button>` : ""}</div>
+    <div class="row" style="margin-top:10px"><button data-mictest>🎤 Test the mic: say “Iska warran”</button><button data-voicetest>▶ Test the voice</button>${AUD ? ["mix","muuse","ubax"].map(v => `<button class="${(S.voice || "mix") === v ? "on" : ""}" data-voice="${v}">${{mix:"Mix both", muuse:"Muuse (male)", ubax:"Ubax (female)"}[v]}</button>`).join("") : ""}${CTTS && !VOICE ? `<button data-cvoice>${S.claudeVoice ? "Turn off" : "Use"} Claude's voice (English accent)</button>` : ""}</div>
     <details style="margin-top:12px"><summary class="mu sm" style="cursor:pointer">If the mic doesn't work</summary><ol class="sm mu" style="margin:8px 0 0 18px;padding:0">
     <li><b>Mac:</b> System Settings › Privacy &amp; Security › Microphone. Turn on Microsoft Edge, Google Chrome and Claude.</li>
     <li><b>Edge:</b> click the padlock left of the address › Permissions for this site › Microphone › Allow. Or open edge://settings/content/microphone and add this site under Allow.</li>
@@ -322,7 +332,7 @@ function unitView(u){
   if (tab === "read") body = `${u.notes.map((p, i) => `<div class="tutor">${i === 0 ? `<div class="who">Tutor</div>` : ""}<p>${h(p[0])}</p></div>`).join("")}<div class="tutor trap"><div class="who">Watch out</div><p>${h(u.trap)}</p></div>
     ${u.table ? `<table style="margin-bottom:16px"><tr>${u.table.head.map(x => `<th>${h(x)}</th>`).join("")}</tr>${u.table.rows.map(r => `<tr>${r.map((x, i) => i ? `<td class="so">${h(x)} ${play(x)}</td>` : `<td class="mu">${h(x)}</td>`).join("")}</tr>`).join("")}</table>` : ""}
     ${u.words.length ? `<table>${u.words.map(w => `<tr><td class="so">${h(w[0])}</td><td class="mu">${h(w[1])}</td><td style="white-space:nowrap;text-align:right">${play(w[0])}<button class="say" data-flag="${h(w[0])}" title="Looks wrong">⚑</button></td></tr>`).join("")}</table>` : ""}
-    ${u.convo.length ? u.convo.map(c => `<h2 style="margin-top:18px">${h(c.title)}</h2>${c.lines.map(l => `<div class="bubble ${l[0] === "me" ? "me" : "them"}"><div class="w">${l[0] === "me" ? "You" : h(l[0])}</div>${h(l[1])} ${play(l[1])}<div class="mu sm">${h(l[2])}</div></div>`).join("")}`).join("") : ""}
+    ${u.convo.length ? u.convo.map(c => `<h2 style="margin-top:18px">${h(c.title)}</h2>${c.lines.map(l => `<div class="bubble ${l[0] === "me" ? "me" : "them"}"><div class="w">${l[0] === "me" ? "You" : h(l[0])}</div>${h(l[1])} ${play(l[1], l[0])}<div class="mu sm">${h(l[2])}</div></div>`).join("")}`).join("") : ""}
     <div class="row" style="margin-top:16px"><button class="pri" data-done="read" data-next="${tabs[1] || ""}">I've read it${tabs[1] ? ", start practising" : ""}</button></div>`;
   else body = `<div id="drill"></div>`;
   return `<div class="card"><div class="row" style="justify-content:space-between"><div><span class="mu sm">Lesson ${U.indexOf(u) + 1}</span><h3>${h(u.t)}</h3></div><button data-home>← All lessons</button></div>
@@ -339,7 +349,7 @@ function drawDrill(){ const box = $("#drill"); if (!box || !D) return; const n =
   if (D.kind === "write") { box.innerHTML = `${bar}<div class="mu sm">Write it in Somali${hasAudio() ? " (or press ▶ and write what you hear)" : ""}</div><div class="prompt">${h(it.en)}</div>${hasAudio() ? play(it.so) : ""}<div style="margin-top:12px"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the Somali"></div><div class="row" style="margin-top:10px"><button class="pri" data-check>Check</button><button data-reveal>Show me</button></div><div id="fb"></div>`; setTimeout(() => $("#ans") && $("#ans").focus(), 30); return; }
   if (D.kind === "grammar") { box.innerHTML = `${bar}<div class="prompt" style="font-size:22px">${h(it.q)}</div><div class="choices">${it.o.map((o, k) => `<button data-pick="${k}">${h(o)}</button>`).join("")}</div><div id="fb"></div>`; return; }
   // say / review / talk: English → speak Somali
-  const ctx = it.ctx ? `<div class="bubble them"><div class="w">${h(it.ctx[0])}</div>${h(it.ctx[1])} ${play(it.ctx[1])}<div class="mu sm">${h(it.ctx[2])}</div></div>` : "";
+  const ctx = it.ctx ? `<div class="bubble them"><div class="w">${h(it.ctx[0])}</div>${h(it.ctx[1])} ${play(it.ctx[1], it.ctx[0])}<div class="mu sm">${h(it.ctx[2])}</div></div>` : "";
   box.innerHTML = `${bar}${ctx}<div class="mu sm">${it.ctx ? "Your reply, in Somali, out loud:" : "Say it in Somali, out loud:"}</div><div class="prompt">${h(it.en)}</div>
     <div class="row" style="margin-top:12px"><button class="mic" data-mic>🎤 Say it</button><button class="pri" data-show>Reveal</button></div><div id="fb"></div>`; }
 
@@ -362,7 +372,7 @@ function bindDrill(){ const box = $("#drill"); if (!box) return; drawDrill();
   };
   box.onkeydown = e => { if (e.key === "Enter" && e.target.id === "ans") { const c = box.querySelector("[data-check]"), n = box.querySelector("[data-next]"); (n || c) && (n || c).click(); } };
 }
-function reveal(it, heardOk){ const fb = $("#fb"); fb.innerHTML += `<div class="answer">${h(it.so)} ${play(it.so)}<button class="say" data-flag="${h(it.so)}" title="Looks wrong">⚑</button></div><div class="mu sm">How did you do?</div><div class="row" style="margin-top:8px"><button class="bad" data-rate="0">Again</button><button class="meh" data-rate="1">Hard</button><button class="ok" data-rate="2">${heardOk ? "Got it (heard)" : "Got it"}</button></div>`; if (hasAudio()) speak(it.so); }
+function reveal(it, heardOk){ const fb = $("#fb"); fb.innerHTML += `<div class="answer">${h(it.so)} ${play(it.so, it.ctx ? "me" : "")}<button class="say" data-flag="${h(it.so)}" title="Looks wrong">⚑</button></div><div class="mu sm">How did you do?</div><div class="row" style="margin-top:8px"><button class="bad" data-rate="0">Again</button><button class="meh" data-rate="1">Hard</button><button class="ok" data-rate="2">${heardOk ? "Got it (heard)" : "Got it"}</button></div>`; if (hasAudio()) speak(it.so, false, it.ctx ? "me" : ""); }
 
 function unitItems(u, tab){
   if (tab === "say" || tab === "write") return u.words.map(w => ({k:(tab === "write" ? "s:" : "w:") + w[0], so:w[0], en:w[1]})).sort(() => Math.random() - .5);
@@ -375,9 +385,10 @@ function flagsView(){ return `<div class="card"><div class="row" style="justify-
 
 function bind(){
   const a = app();
-  a.onclick = e => { const b = e.target.closest("[data-say],[data-slow],[data-unit],[data-tab],[data-home],[data-done],[data-review],[data-mixed],[data-flag],[data-flags],[data-clearflags],[data-mictest],[data-voicetest],[data-cvoice]"); if (!b) return;
-    if (b.dataset.say) return speak(b.dataset.say); if (b.dataset.slow) return speak(b.dataset.slow, true);
+  a.onclick = e => { const b = e.target.closest("[data-say],[data-slow],[data-unit],[data-tab],[data-home],[data-done],[data-review],[data-mixed],[data-flag],[data-flags],[data-clearflags],[data-mictest],[data-voicetest],[data-cvoice],[data-voice]"); if (!b) return;
+    if (b.dataset.say) return speak(b.dataset.say, false, b.dataset.who); if (b.dataset.slow) return speak(b.dataset.slow, true, b.dataset.who);
     if (b.dataset.flag) { if (!S.flags.includes(b.dataset.flag)) { S.flags.push(b.dataset.flag); save(); } toast("Flagged. It's saved in your list on the home page."); return; }
+    if (b.dataset.voice) { S.voice = b.dataset.voice; save(); render(); return speak("Iska warran? Waa nabad, mahadsanid.", false, S.voice === "ubax" ? "Ayeeyo" : ""); }
     if (b.hasAttribute("data-cvoice")) { S.claudeVoice = !S.claudeVoice; save(); return render(); }
     if (b.hasAttribute("data-voicetest")) return speak("Iska warran? Waa nabad, mahadsanid.");
     if (b.hasAttribute("data-mictest")) { const lbl = b.textContent; return listen(b, alts => { b.textContent = lbl; toast("Heard: “" + alts[0] + "” · " + Math.round(sound(alts[0], "Iska warran") * 100) + "% sound match" + (sound(alts[0], "Iska warran") >= .7 ? " ✓ the mic works." : ". The mic works, but it heard something else.")); }); }
