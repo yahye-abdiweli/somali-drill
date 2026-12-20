@@ -270,6 +270,11 @@ const isDue = key => { const c = S.srs[key]; return !c || c.due <= today(); };
 const norm = s => s.toLowerCase().replace(/[’`´]/g, "'").replace(/[.,!?;:"]/g, "").replace(/\s+/g, " ").trim();
 const deLong = s => s.replace(/([aeiou])\1/g, "$1");
 function lev(a, b){ const m = a.length, n = b.length, d = Array.from({length:m+1}, (_, i) => [i, ...Array(n).fill(0)]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[m][n]; }
+/* Sound-based match for the mic: speech recognisers spell Somali loosely (one vowel for two, h for x, k for q, digits for numbers), so compare how it sounds, not how it's spelled */
+const DIG = {0:"eber",1:"kow",2:"laba",3:"saddex",4:"afar",5:"shan",6:"lix",7:"toddoba",8:"siddeed",9:"sagaal",10:"toban"};
+function phon(s){ s = s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(10|[0-9])\b/g, d => " " + DIG[d] + " ").replace(/[^a-z ]/g, "");
+  return s.replace(/kh/g,"k").replace(/dh/g,"d").replace(/th/g,"d").replace(/sh/g,"s").replace(/ch/g,"s").replace(/ph/g,"f").replace(/x/g,"h").replace(/q/g,"k").replace(/c/g,"k").replace(/g/g,"k").replace(/v/g,"f").replace(/z/g,"s").replace(/j/g,"y").replace(/[ei]/g,"i").replace(/[ou]/g,"u").replace(/y/g,"i").replace(/w/g,"u").replace(/h(?=[^aiu]|$)/g,"").replace(/ /g,"").replace(/(.)\1+/g,"$1"); }
+const sound = (heard, target) => { const p = phon(heard), q = phon(target); return 1 - lev(p, q) / Math.max(q.length, 1); };
 function diffHTML(got, want){ const a = got, b = want, m = a.length, n = b.length, d = Array.from({length:m+1}, () => Array(n+1).fill(0)); for (let i = m-1; i >= 0; i--) for (let j = n-1; j >= 0; j--) d[i][j] = a[i] === b[j] ? d[i+1][j+1] + 1 : Math.max(d[i+1][j], d[i][j+1]);
   let i = 0, j = 0, out = ""; const esc = c => c.replace(/[&<>]/g, x => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[x]));
   while (i < m && j < n) { if (a[i] === b[j]) { out += esc(a[i]); i++; j++; } else if (d[i+1][j] >= d[i][j+1]) { out += `<del>${esc(a[i])}</del>`; i++; } else { out += `<ins>${esc(b[j])}</ins>`; j++; } }
@@ -342,8 +347,9 @@ function bindDrill(){ const box = $("#drill"); if (!box) return; drawDrill();
   box.onclick = e => { const b = e.target.closest("button"); if (!b) return; const it = D.items[D.i];
     if (b.dataset.say || b.dataset.slow) return;
     if (b.hasAttribute("data-again")) { D.i = 0; D.right = 0; D.items.sort(() => Math.random() - .5); drawDrill(); return; }
-    if (b.hasAttribute("data-mic")) { listen(b, alts => { const best = alts.map(a => ({a, d:lev(norm(a), norm(it.so)) / Math.max(4, norm(it.so).length)})).sort((x, y) => x.d - y.d)[0];
-      const fb = $("#fb"), ok = best.d <= .18, mid = best.d <= .4; fb.innerHTML = `<div class="feedback ${ok ? "good" : mid ? "mid" : "bad"}">Heard: “${h(best.a)}”<br>${ok ? "That's it." : mid ? "Nearly. Reveal and compare." : "Not quite. Reveal and try again."}</div>`; if (ok) reveal(it, true); }); return; }
+    if (b.hasAttribute("data-mic")) { listen(b, alts => { const best = alts.map(a => ({a, s:sound(a, it.so)})).sort((x, y) => y.s - x.s)[0];
+      const fb = $("#fb"), ok = best.s >= .7, mid = best.s >= .5; if (fb.querySelector("[data-rate]")) fb.innerHTML = "";
+      fb.innerHTML = `<div class="feedback ${ok ? "good" : mid ? "mid" : "bad"}">${ok ? "✓ That's it." : mid ? "Close." : "Not matching yet."} <span class="mu">The mic heard: “${h(best.a)}” (${Math.round(best.s * 100)}% sound match)</span>${ok ? "" : `<br><span class="sm">Speech recognition writes Somali loosely, so it judges the sound, not the spelling. If you're sure you said it right, reveal and press Got it.</span>`}</div>`; if (ok) reveal(it, true); }); return; }
     if (b.hasAttribute("data-show")) { reveal(it, false); return; }
     if (b.dataset.rate) { const q = +b.dataset.rate; grade(it.k, q); if (q === 2 && !it._missed) D.right++; if (q === 0) { it._missed = true; D.items.push(it); } D.i++; drawDrill(); return; }
     if (b.hasAttribute("data-check")) { const got = $("#ans").value; if (!got.trim()) return; const ok = norm(got) === norm(it.so), fb = $("#fb");
@@ -373,7 +379,7 @@ function bind(){
     if (b.dataset.say) return speak(b.dataset.say); if (b.dataset.slow) return speak(b.dataset.slow, true);
     if (b.dataset.flag) { if (!S.flags.includes(b.dataset.flag)) { S.flags.push(b.dataset.flag); save(); } toast("Flagged. It's saved in your list on the home page."); return; }
     if (b.hasAttribute("data-voicetest")) return speak("Iska warran? Waa nabad, mahadsanid.");
-    if (b.hasAttribute("data-mictest")) { const lbl = b.textContent; return listen(b, alts => { b.textContent = lbl; toast("Heard: “" + alts[0] + "”" + (lev(norm(alts[0]), "iska warran") <= 3 ? " ✓ the mic works." : ". The mic works; the words were a bit off.")); }); }
+    if (b.hasAttribute("data-mictest")) { const lbl = b.textContent; return listen(b, alts => { b.textContent = lbl; toast("Heard: “" + alts[0] + "” · " + Math.round(sound(alts[0], "Iska warran") * 100) + "% sound match" + (sound(alts[0], "Iska warran") >= .7 ? " ✓ the mic works." : ". The mic works, but it heard something else.")); }); }
     if (b.hasAttribute("data-flags")) { e.preventDefault(); return go({v:"flags"}); }
     if (b.hasAttribute("data-clearflags")) { S.flags = []; save(); return go({v:"home"}); }
     if (b.dataset.unit) return go({v:"unit", id:b.dataset.unit, tab:"read"});
